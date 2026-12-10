@@ -571,14 +571,14 @@
         import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            apiKey: "AIzaSyDOGZGAKNvAUiD7BfETTTXJz-aQ54AAweM",
-            authDomain: "pow-fit-pay.firebaseapp.com",
-            projectId: "pow-fit-pay",
-            storageBucket: "pow-fit-pay.firebasestorage.app",
-            messagingSenderId: "899659807167",
-            appId: "1:899659807167:web:b8ca11726bff6cbcd6090a"
+            apiKey: "AIzaSyDEPiRtvVBLMbXBvW8OiZpb0oMnWT6jHek",
+            authDomain: "powfit-club-system.firebaseapp.com",
+            projectId: "powfit-club-system",
+            storageBucket: "powfit-club-system.firebasestorage.app",
+            messagingSenderId: "647514349670",
+            appId: "1:647514349670:web:5d3483c06939cf20798da7"
         };
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pow-fit-pay';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'powfit-club-system';
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
