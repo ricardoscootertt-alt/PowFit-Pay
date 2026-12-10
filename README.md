@@ -1,1058 +1,1590 @@
+<!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark only">
-    <meta name="theme-color" content="#0f172a">
-    <title>PowFit Pay - Gestão de Clubes</title>
+    <meta name="theme-color" content="#09090b">
+    <title>DolphinFit - Sistema de Gerenciamento</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- D3.js para Gráficos Analíticos -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
                     colors: {
-                        brand: { 50: '#eff6ff', 100: '#dbeafe', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a', 950: '#172554' },
-                        dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' }
+                        dolphin: {
+                            yellow: '#facc15', // Amarelo Forte (Yellow 400)
+                            gold: '#eab308',   // Amarelo Ouro (Yellow 500)
+                            amber: '#ca8a04',  // Amarelo Escuro (Yellow 600)
+                            black: '#050505',  // Preto Absoluto
+                            dark: '#0f0f12',   // Preto Grafite Fundo
+                            card: '#18181b',   // Zinc 900 Cartões
+                            border: '#27272a'  // Zinc 800 Bordas
+                        }
                     }
                 }
             }
         }
     </script>
+
     <style>
         :root { color-scheme: dark only !important; }
-        body { font-family: 'Inter', sans-serif; background-color: #0f172a !important; color: #e2e8f0 !important; }
-        
-        table, .overflow-x-auto { background-color: #0f172a !important; border-color: #334155 !important; }
-        thead, th { background-color: #1e293b !important; color: #94a3b8 !important; border-color: #334155 !important; }
-        tbody, tr { background-color: #0f172a !important; border-color: #334155 !important; }
-        td { background-color: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
-        
-        tr:hover, tr:hover td { background-color: #1e293b !important; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #050505 !important; 
+            color: #f4f4f5 !important; 
+        }
 
-        td.text-emerald-400, .text-emerald-400 { color: #34d399 !important; }
-        td.text-indigo-400, .text-indigo-400 { color: #818cf8 !important; }
-        td.text-rose-400, .text-rose-400 { color: #fb7185 !important; }
-        td.text-brand-400, .text-brand-400 { color: #60a5fa !important; }
-        td.text-white, .text-white { color: #ffffff !important; }
-        td.text-gray-400, .text-gray-400 { color: #94a3b8 !important; }
-        
-        /* ---------------------------------------------------
-           CONFIGURAÇÕES DE IMPRESSÃO A4 (RELATÓRIO PDF)
-           --------------------------------------------------- */
-        @page { size: A4; margin: 12mm; }
+        /* Proteção contra inversão de cores em navegadores mobile */
+        table, .table-wrapper { background-color: #0f0f12 !important; border-color: #27272a !important; }
+        thead, th { background-color: #18181b !important; color: #facc15 !important; border-color: #27272a !important; }
+        tbody, tr { background-color: #0f0f12 !important; border-color: #27272a !important; }
+        td { background-color: #0f0f12 !important; border-color: #27272a !important; color: #e4e4e7 !important; }
+        tr:hover td { background-color: #18181b !important; }
+
+        .text-dolphin-yellow { color: #facc15 !important; }
+        .text-emerald-400 { color: #34d399 !important; }
+        .text-rose-400 { color: #fb7185 !important; }
+        .text-sky-400 { color: #38bdf8 !important; }
+
+        /* Scrollbar personalizada Preto & Amarelo */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #facc15; }
+
+        /* Regras de Impressão A4 */
+        @page { size: A4; margin: 10mm; }
         @media print {
-            body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; background-color: #0f172a !important; }
+            body { 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+                background-color: #050505 !important; 
+            }
             .no-print { display: none !important; }
             #app-container { display: block !important; }
-            main { margin-left: 0 !important; padding: 0 !important; min-height: auto !important; }
-            
-            #print-area { 
-                background-color: #0f172a !important; 
-                border: none !important; 
-                padding: 0 !important;
+            main { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+            #print-area {
+                background-color: #0f0f12 !important;
+                border: 1px solid #27272a !important;
+                padding: 16px !important;
                 width: 100% !important;
                 max-width: 100% !important;
             }
-            
             table { page-break-inside: auto !important; width: 100% !important; }
-            tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+            tr { page-break-inside: avoid !important; }
             * { box-shadow: none !important; }
         }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
-    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="bg-dark-bg text-gray-200 min-h-screen flex antialiased">
+<body class="bg-dolphin-black text-zinc-100 min-h-screen flex antialiased selection:bg-dolphin-yellow selection:text-black">
 
-    <!-- MODAIS DARK -->
-    <div id="custom-confirm-modal" class="hidden fixed inset-0 bg-dark-bg/90 backdrop-blur-sm z-50 flex items-center justify-center transition-opacity duration-300">
-        <div class="bg-dark-card p-6 rounded-2xl shadow-2xl border border-dark-border max-w-sm w-full mx-4">
-            <h3 id="custom-confirm-title" class="text-lg font-bold text-white mb-2">Confirmar</h3>
-            <p id="custom-confirm-msg" class="text-gray-400 mb-6 text-sm">Tem certeza disso?</p>
+    <!-- MODAL DE CONFIRMAÇÃO / ALERTA -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-yellow/40 max-w-sm w-full shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="p-2 bg-dolphin-yellow/10 rounded-lg text-dolphin-yellow">
+                    <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-white">Atenção</h3>
+            </div>
+            <p id="modal-msg" class="text-zinc-400 text-sm mb-6">Mensagem</p>
             <div class="flex justify-end gap-3">
-                <button id="custom-confirm-btn-cancel" class="px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-dark-border transition-colors text-sm font-medium">Cancelar</button>
-                <button id="custom-confirm-btn-ok" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition-colors text-sm font-medium">Confirmar</button>
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 text-sm font-medium transition-colors">Cancelar</button>
+                <button id="modal-ok" class="px-5 py-2 rounded-xl bg-dolphin-yellow hover:bg-dolphin-gold text-black font-bold text-sm transition-colors">Confirmar</button>
             </div>
         </div>
     </div>
 
-    <div id="custom-prompt-modal" class="hidden fixed inset-0 bg-dark-bg/90 backdrop-blur-sm z-50 flex items-center justify-center transition-opacity duration-300">
-        <div class="bg-dark-card p-6 rounded-2xl shadow-2xl border border-dark-border max-w-sm w-full mx-4">
-            <h3 id="custom-prompt-title" class="text-lg font-bold text-white mb-4">Digite o valor:</h3>
-            <input type="text" id="custom-prompt-input" class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none mb-6" placeholder="...">
-            <div class="flex justify-end gap-3">
-                <button id="custom-prompt-btn-cancel" class="px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-dark-border transition-colors text-sm font-medium">Cancelar</button>
-                <button id="custom-prompt-btn-ok" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white transition-colors text-sm font-medium">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TELA DE LOGIN -->
-    <div id="login-screen" class="fixed inset-0 bg-dark-bg z-50 flex flex-col items-center justify-center transition-opacity duration-300">
-        <div class="bg-dark-card p-8 rounded-2xl shadow-2xl border border-dark-border max-w-md w-full text-center">
+    <!-- TELA DE LOGIN GOOGLE -->
+    <div id="login-screen" class="fixed inset-0 bg-dolphin-black z-50 flex flex-col items-center justify-center p-4">
+        <div class="bg-dolphin-card p-8 md:p-10 rounded-3xl border border-dolphin-border max-w-md w-full text-center shadow-[0_0_50px_rgba(250,204,21,0.08)]">
             <div class="flex justify-center mb-6">
-                <div class="w-16 h-16 bg-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-600/30">
-                    <i data-lucide="shield-half" class="text-white w-8 h-8"></i>
+                <div class="w-20 h-20 bg-dolphin-yellow rounded-2xl flex items-center justify-center shadow-lg shadow-dolphin-yellow/20 transform -rotate-3">
+                    <!-- Ícone Estilizado DolphinFit -->
+                    <svg class="w-12 h-12 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12c3-5 9-7 15-4 3 1.5 5 4 5 4s-2 2.5-5 4c-6 3-12 1-15-4Z"/>
+                        <path d="M12 8c1-3 3-4 5-4-1 2-1 3.5 0 5"/>
+                        <circle cx="17.5" cy="11.5" r="1" fill="currentColor"/>
+                    </svg>
                 </div>
             </div>
-            <h1 class="text-3xl font-bold text-white mb-2">PowFit Pay</h1>
-            <p class="text-gray-400 mb-8">Gestão Financeira para Clubes.</p>
+            <h1 class="text-3xl font-black text-white tracking-tight mb-1">Dolphin<span class="text-dolphin-yellow">Fit</span></h1>
+            <p class="text-xs uppercase tracking-widest text-dolphin-yellow font-bold mb-4">Sistema de Gerenciamento</p>
+            <p class="text-zinc-400 text-sm mb-8">Controle completo de mensalidades, pacotes, produtos, consultoria, despesas e divisão societária.</p>
             
-            <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 bg-dark-bg border border-dark-border text-white font-semibold py-3 px-4 rounded-xl hover:bg-dark-border transition-colors shadow-md">
-                <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                Entrar com Google
+            <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 bg-dolphin-yellow hover:bg-dolphin-gold text-black font-extrabold py-3.5 px-5 rounded-xl transition-all shadow-lg shadow-dolphin-yellow/20 active:scale-[0.99]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#000000" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#000000" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#000000" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#000000" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Entrar com Conta Google
             </button>
-            <div id="login-loading" class="hidden mt-4 text-brand-400 text-sm">Autenticando...</div>
+            <div id="login-status" class="hidden mt-4 text-dolphin-yellow text-xs font-semibold animate-pulse">Conectando ao Firebase...</div>
         </div>
     </div>
 
     <!-- APLICATIVO PRINCIPAL -->
-    <div id="app-container" class="hidden w-full flex min-h-screen">
+    <div id="app-container" class="hidden w-full flex flex-col lg:flex-row min-h-screen">
         
+        <!-- TOPBAR MOBILE -->
+        <div class="lg:hidden bg-dolphin-card border-b border-dolphin-border p-4 flex items-center justify-between no-print sticky top-0 z-30">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-dolphin-yellow rounded-lg flex items-center justify-center text-black font-black">DF</div>
+                <span class="font-black text-lg text-white">Dolphin<span class="text-dolphin-yellow">Fit</span></span>
+            </div>
+            <button onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-zinc-800 text-dolphin-yellow">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
         <!-- SIDEBAR -->
-        <aside class="w-64 bg-dark-card border-r border-dark-border flex flex-col no-print fixed h-full z-40">
-            <div class="p-6 border-b border-dark-border flex items-center gap-3">
-                <div class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center">
-                    <i data-lucide="shield-half" class="text-white w-6 h-6"></i>
+        <aside id="sidebar" class="hidden lg:flex w-full lg:w-64 bg-dolphin-card border-r border-dolphin-border flex-col no-print lg:fixed lg:h-full z-40">
+            <div class="p-6 border-b border-dolphin-border hidden lg:flex items-center gap-3">
+                <div class="w-11 h-11 bg-dolphin-yellow rounded-xl flex items-center justify-center text-black shadow-md shadow-dolphin-yellow/20">
+                    <i data-lucide="dumbbell" class="w-6 h-6 stroke-[2.5]"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-white tracking-tight">PowFit</h2>
-                    <p class="text-xs text-brand-400 font-medium">CLUB SYSTEM</p>
+                    <h2 class="text-xl font-black text-white tracking-tight">Dolphin<span class="text-dolphin-yellow">Fit</span></h2>
+                    <p class="text-[10px] text-dolphin-yellow font-bold tracking-widest uppercase">Gestão Academia</p>
                 </div>
             </div>
 
-            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-                <button onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="dashboard">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span class="font-medium">Dashboard</span>
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+                <button onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Visão Geral</span>
                 </button>
-                <button onclick="navigate('receitas')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="receitas">
-                    <i data-lucide="users" class="w-5 h-5 text-emerald-400"></i> <span class="font-medium">Sócios/Mensalidades</span>
+                <button onclick="navigate('receitas')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="receitas">
+                    <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                    <span>Entradas / Planos</span>
                 </button>
-                <button onclick="navigate('produtos')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="produtos">
-                    <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i> <span class="font-medium">Venda de Produtos</span>
+                <button onclick="navigate('produtos')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="produtos">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span>Loja & Produtos</span>
                 </button>
-                <button onclick="navigate('despesas')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="despesas">
-                    <i data-lucide="arrow-down-circle" class="w-5 h-5 text-rose-400"></i> <span class="font-medium">Despesas/Gastos</span>
+                <button onclick="navigate('despesas')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="despesas">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                    <span>Despesas Academia</span>
                 </button>
-                <button onclick="navigate('relatorios')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="relatorios">
-                    <i data-lucide="file-bar-chart" class="w-5 h-5"></i> <span class="font-medium">Relatórios</span>
+                <button onclick="navigate('socios')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="socios">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Quadro Societário</span>
                 </button>
-                <button onclick="navigate('configuracoes')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-dark-border rounded-xl transition-all" data-target="configuracoes">
-                    <i data-lucide="settings" class="w-5 h-5"></i> <span class="font-medium">Configurações</span>
+                <button onclick="navigate('relatorios')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left font-semibold" data-target="relatorios">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    <span>Relatórios D3 / PDF</span>
                 </button>
             </nav>
 
-            <div class="p-4 border-t border-dark-border">
-                <div class="flex items-center gap-3 mb-4">
-                    <img id="user-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-full bg-dark-border hidden">
-                    <div id="user-avatar-fallback" class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white font-bold">U</div>
+            <!-- Perfil Usuário -->
+            <div class="p-4 border-t border-dolphin-border bg-dolphin-dark">
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="user-avatar" src="" alt="Foto" class="w-10 h-10 rounded-full border border-dolphin-yellow hidden">
+                    <div id="user-avatar-fallback" class="w-10 h-10 rounded-full bg-dolphin-yellow text-black flex items-center justify-center font-black">D</div>
                     <div class="overflow-hidden">
-                        <p id="user-name" class="text-sm font-medium text-white truncate">Usuário</p>
+                        <p id="user-name" class="text-sm font-bold text-white truncate">Administrador</p>
+                        <p id="user-email" class="text-xs text-zinc-400 truncate">Conectado</p>
                     </div>
                 </div>
-                <button id="btn-logout" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-dark-border hover:bg-rose-500/20 hover:text-rose-400 text-gray-300 rounded-lg transition-colors text-sm font-medium">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Sair
+                <button id="btn-logout" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-rose-500/20 hover:text-rose-400 text-zinc-300 border border-zinc-800 rounded-xl transition-colors text-xs font-bold uppercase tracking-wider">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Sair da Conta
                 </button>
             </div>
         </aside>
 
-        <!-- MAIN CONTENT -->
-        <main class="flex-1 ml-64 p-8 print-container bg-dark-bg min-h-screen">
+        <!-- ÁREA PRINCIPAL -->
+        <main class="flex-1 lg:ml-64 p-4 md:p-8 bg-dolphin-black min-h-screen">
             
-            <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 no-print gap-4">
+            <!-- HEADER COM FILTROS DIÁRIO E MENSAL -->
+            <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 no-print gap-4 bg-dolphin-card p-5 rounded-2xl border border-dolphin-border">
                 <div>
-                    <h1 id="page-title" class="text-2xl font-bold text-white">Dashboard</h1>
-                    <p id="club-header-name" class="text-sm text-brand-400 mt-1">Clube não definido</p>
-                </div>
-                
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-4 bg-dark-card p-2 rounded-xl border border-dark-border">
-                        <div class="flex items-center gap-2 px-3 border-r border-dark-border">
-                            <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
-                            <input type="month" id="filtro-mes" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
-                        </div>
-                        <div class="flex items-center gap-2 px-3">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-gray-400"></i>
-                            <select id="filtro-setor-global" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer">
-                                <option value="Todos">Todos os Setores</option>
-                            </select>
-                        </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-dolphin-yellow animate-pulse"></span>
+                        <span id="gym-name-display" class="text-xs font-bold uppercase tracking-widest text-dolphin-yellow">DolphinFit Academia</span>
                     </div>
-                    
-                    <button id="btn-logout-header" title="Sair da Conta" class="bg-dark-card border border-dark-border p-2.5 rounded-xl text-rose-400 hover:bg-rose-500 hover:text-white transition-colors shadow-sm flex items-center justify-center">
-                        <i data-lucide="log-out" class="w-5 h-5"></i>
-                    </button>
+                    <h1 id="page-title" class="text-2xl md:text-3xl font-black text-white mt-0.5">Visão Geral</h1>
+                </div>
+
+                <!-- Controles de Período (Mensal ou Diário) -->
+                <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+                    <div class="flex bg-dolphin-black p-1 rounded-xl border border-dolphin-border">
+                        <button type="button" id="btn-modo-mensal" onclick="setFilterMode('mensal')" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all bg-dolphin-yellow text-black">Mensal</button>
+                        <button type="button" id="btn-modo-diario" onclick="setFilterMode('diario')" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all text-zinc-400 hover:text-white">Diário</button>
+                    </div>
+
+                    <div id="wrap-filtro-mes" class="flex items-center gap-2 bg-dolphin-black px-3 py-2 rounded-xl border border-dolphin-border">
+                        <i data-lucide="calendar" class="w-4 h-4 text-dolphin-yellow"></i>
+                        <input type="month" id="filtro-mes" class="bg-transparent text-white text-sm font-semibold focus:outline-none cursor-pointer">
+                    </div>
+
+                    <div id="wrap-filtro-dia" class="hidden flex items-center gap-2 bg-dolphin-black px-3 py-2 rounded-xl border border-dolphin-border">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-dolphin-yellow"></i>
+                        <input type="date" id="filtro-dia" class="bg-transparent text-white text-sm font-semibold focus:outline-none cursor-pointer">
+                    </div>
                 </div>
             </header>
 
-            <!-- AVISO DE CONFIGURAÇÃO -->
-            <div id="aviso-config" class="hidden bg-rose-500/10 border border-rose-500/50 text-rose-400 p-4 rounded-xl mb-6 flex items-center justify-between no-print">
-                <div class="flex items-center gap-3">
-                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-                    <span>Você precisa cadastrar pelo menos um <strong>Setor</strong> nas configurações antes de registrar finanças.</span>
-                </div>
-                <button onclick="navigate('configuracoes')" class="bg-rose-500 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-rose-600 transition-colors">
-                    Configurar Agora
-                </button>
-            </div>
+            <!-- ==========================================
+                 1. DASHBOARD / VISÃO GERAL
+                 ========================================== -->
+            <section id="sec-dashboard" class="page-section space-y-6">
+                
+                <!-- KPIs Principais -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border hover:border-dolphin-yellow/50 transition-colors">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Faturamento Total</span>
+                            <div class="p-2 bg-dolphin-yellow/10 rounded-xl text-dolphin-yellow"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                        </div>
+                        <h3 id="kpi-faturamento-total" class="text-2xl md:text-3xl font-black text-dolphin-yellow">R$ 0,00</h3>
+                        <p class="text-xs text-zinc-500 mt-1">Planos + Loja + Consultoria</p>
+                    </div>
 
-            <!-- DASHBOARD SECTION -->
-            <section id="sec-dashboard" class="page-section">
-                <!-- Cards de Resumo -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <div class="bg-dark-card p-6 rounded-2xl border border-dark-border">
-                        <div class="flex justify-between items-start">
-                            <div><p class="text-gray-400 text-sm font-medium mb-1">Sócios (Receitas)</p><h3 id="dash-faturamento-socios" class="text-2xl font-bold text-emerald-400">R$ 0,00</h3></div>
-                            <div class="p-2 bg-emerald-400/10 rounded-lg"><i data-lucide="users" class="w-5 h-5 text-emerald-400"></i></div>
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Despesas + Custos</span>
+                            <div class="p-2 bg-rose-500/10 rounded-xl text-rose-400"><i data-lucide="arrow-down-right" class="w-5 h-5"></i></div>
                         </div>
+                        <h3 id="kpi-gastos-totais" class="text-2xl md:text-3xl font-black text-rose-400">R$ 0,00</h3>
+                        <p id="kpi-gastos-detalhe" class="text-xs text-zinc-500 mt-1">Fixas: R$ 0,00 | Custo Prod: R$ 0,00</p>
                     </div>
-                    <div class="bg-dark-card p-6 rounded-2xl border border-dark-border">
-                        <div class="flex justify-between items-start">
-                            <div><p class="text-gray-400 text-sm font-medium mb-1">Venda Produtos Bruta</p><h3 id="dash-faturamento-produtos" class="text-2xl font-bold text-indigo-400">R$ 0,00</h3></div>
-                            <div class="p-2 bg-indigo-400/10 rounded-lg"><i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i></div>
-                        </div>
-                    </div>
-                    <div class="bg-dark-card p-6 rounded-2xl border border-dark-border relative group">
-                        <div class="flex justify-between items-start">
-                            <div><p class="text-gray-400 text-sm font-medium mb-1 cursor-help border-b border-dashed border-gray-500 inline-block">Gastos Totais (?)</p><h3 id="dash-despesas" class="text-2xl font-bold text-rose-400">R$ 0,00</h3></div>
-                            <div class="p-2 bg-rose-400/10 rounded-lg"><i data-lucide="trending-down" class="w-5 h-5 text-rose-400"></i></div>
-                        </div>
-                        <div class="absolute bottom-full left-0 mb-2 w-64 p-3 bg-gray-800 text-xs text-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 border border-gray-700">Inclui Despesas Gerais + Custo de aquisição dos Produtos Vendidos.</div>
-                    </div>
-                    <div class="bg-dark-card p-6 rounded-2xl border border-brand-500/30 shadow-[0_0_15px_rgba(59,130,246,0.1)]">
-                        <div class="flex justify-between items-start">
-                            <div><p class="text-gray-400 text-sm font-medium mb-1">Lucro Líquido Real</p><h3 id="dash-lucro" class="text-2xl font-bold text-brand-400">R$ 0,00</h3></div>
-                            <div class="p-2 bg-brand-500/10 rounded-lg"><i data-lucide="wallet" class="w-5 h-5 text-brand-400"></i></div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="bg-gradient-to-r from-dark-card to-brand-950/20 p-6 rounded-2xl border border-dark-border mb-8">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5 text-brand-400"></i> Pró-labore Sócios do Clube (50/50)</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-dark-bg p-4 rounded-xl border border-dark-border flex items-center justify-between"><span class="text-gray-400">Sócio 1 (50%)</span><span id="dash-socio1" class="text-xl font-bold text-white">R$ 0,00</span></div>
-                        <div class="bg-dark-bg p-4 rounded-xl border border-dark-border flex items-center justify-between"><span class="text-gray-400">Sócio 2 (50%)</span><span id="dash-socio2" class="text-xl font-bold text-white">R$ 0,00</span></div>
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-emerald-500/30">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Lucro Líquido Real</span>
+                            <div class="p-2 bg-emerald-500/10 rounded-xl text-emerald-400"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+                        </div>
+                        <h3 id="kpi-lucro-liquido" class="text-2xl md:text-3xl font-black text-emerald-400">R$ 0,00</h3>
+                        <p id="kpi-margem" class="text-xs text-zinc-500 mt-1">Margem Líquida: 0%</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-dolphin-yellow to-dolphin-amber p-6 rounded-2xl text-black shadow-lg shadow-dolphin-yellow/10">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-black uppercase tracking-wider text-black/80">Pró-labore (50/50)</span>
+                            <div class="p-2 bg-black/10 rounded-xl text-black"><i data-lucide="users" class="w-5 h-5"></i></div>
+                        </div>
+                        <h3 id="kpi-prolabore-unit" class="text-2xl md:text-3xl font-black text-black">R$ 0,00</h3>
+                        <p class="text-xs font-bold text-black/75 mt-1">Para cada sócio (Divisão 50%)</p>
                     </div>
                 </div>
 
-                <div class="bg-dark-card rounded-2xl border border-dark-border p-6">
-                    <h3 class="text-lg font-bold text-white mb-4">Transações Recentes</h3>
-                    <div class="overflow-x-auto rounded-lg border border-dark-border">
+                <!-- Breakdown por Categoria de Receita -->
+                <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-dolphin-yellow mb-4 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4"></i> Faturamento Detalhado por Modalidade
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
+                            <p class="text-xs text-zinc-400 font-medium">Mensalidades</p>
+                            <p id="cat-mensalidade" class="text-lg font-extrabold text-white mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
+                            <p class="text-xs text-zinc-400 font-medium">Diárias</p>
+                            <p id="cat-diaria" class="text-lg font-extrabold text-white mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
+                            <p class="text-xs text-zinc-400 font-medium">Pacotes (Trim/Sem/Anual)</p>
+                            <p id="cat-pacote" class="text-lg font-extrabold text-dolphin-yellow mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
+                            <p class="text-xs text-zinc-400 font-medium">Consultoria / Protocolos</p>
+                            <p id="cat-consultoria" class="text-lg font-extrabold text-sky-400 mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border col-span-2 sm:col-span-1">
+                            <p class="text-xs text-zinc-400 font-medium">Venda de Produtos</p>
+                            <p id="cat-produtos" class="text-lg font-extrabold text-emerald-400 mt-1">R$ 0,00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico D3 + Divisão Societária -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-dolphin-yellow"></i> Gráfico D3: Receitas por Categoria
+                            </h3>
+                        </div>
+                        <div id="d3-dashboard-chart" class="w-full h-64"></div>
+                    </div>
+
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-black uppercase tracking-wider text-dolphin-yellow mb-4 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4 h-4"></i> Distribuição de Lucros
+                            </h3>
+                            <div id="dash-socios-list" class="space-y-3">
+                                <!-- Preenchido via JS -->
+                            </div>
+                        </div>
+                        <button onclick="navigate('socios')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold uppercase tracking-wider text-dolphin-yellow transition-colors">
+                            Gerenciar Sócios & Percentuais
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Últimas Movimentações -->
+                <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-white mb-4">Últimos Lançamentos no Período</h3>
+                    <div class="overflow-x-auto table-wrapper rounded-xl border border-dolphin-border">
                         <table class="w-full text-sm text-left">
-                            <thead class="text-xs uppercase bg-dark-card border-b border-dark-border">
+                            <thead class="text-xs uppercase">
                                 <tr>
-                                    <th class="px-4 py-3 rounded-tl-lg">Tipo</th><th class="px-4 py-3">Descrição</th><th class="px-4 py-3">Categoria</th><th class="px-4 py-3">Setor</th><th class="px-4 py-3 rounded-tr-lg text-right">Valor Final</th>
+                                    <th class="px-4 py-3">Data</th>
+                                    <th class="px-4 py-3">Categoria</th>
+                                    <th class="px-4 py-3">Aluno / Descrição</th>
+                                    <th class="px-4 py-3 text-right">Valor</th>
                                 </tr>
                             </thead>
-                            <tbody id="dash-table-recentes" class="divide-y divide-dark-border bg-dark-bg"></tbody>
+                            <tbody id="dash-recent-table" class="divide-y divide-dolphin-border"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- RECEITAS SECTION -->
-            <section id="sec-receitas" class="page-section hidden">
-                <div class="bg-dark-card rounded-2xl border border-dark-border p-6 mb-8">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold text-white" id="rec-form-title">Registrar Pagamento de Sócio</h3>
-                        <button type="button" id="btn-cancel-edit-rec" class="hidden text-gray-400 hover:text-white text-sm" onclick="cancelEdit('rec')">Cancelar Edição</button>
-                    </div>
+            <!-- ==========================================
+                 2. ENTRADAS / PLANOS (MENSALIDADES, DIÁRIAS, PACOTES, CONSULTORIA)
+                 ========================================== -->
+            <section id="sec-receitas" class="page-section hidden space-y-6">
+                <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                    <h3 class="text-lg font-black text-white mb-1">Registrar Pagamento de Aluno</h3>
+                    <p class="text-xs text-zinc-400 mb-6">Cadastre mensalidades, diárias avulsas, pacotes fechados (ex: 3 meses) ou protocolos de consultoria.</p>
+
                     <form id="form-receita" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
-                        <input type="hidden" id="rec-id">
                         <div class="lg:col-span-2">
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Nome do Sócio</label>
-                            <input type="text" id="rec-nome" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Ex: João Silva">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Nome do Aluno / Cliente</label>
+                            <input type="text" id="rec-aluno" required placeholder="Ex: Carlos Eduardo" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Setor</label>
-                            <div class="flex gap-2">
-                                <select id="rec-setor" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('sectors', 'Digite o nome do novo Setor:', 'rec-setor')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 text-sm rounded-lg font-bold transition-colors whitespace-nowrap" title="Adicionar novo setor">+ Novo</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Categoria (Pacote)</label>
-                            <div class="flex gap-2">
-                                <select id="rec-categoria" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('catIncome', 'Digite a nova Categoria de Sócio:', 'rec-categoria')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 text-sm rounded-lg font-bold transition-colors whitespace-nowrap" title="Adicionar nova categoria">+ Novo</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Valor (R$)</label>
-                            <input type="number" id="rec-valor" step="0.01" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="0.00">
-                        </div>
-                        <div>
-                            <button type="submit" id="btn-submit-rec" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg">
-                                <i data-lucide="check" class="w-4 h-4"></i> Salvar
-                            </button>
-                        </div>
-                    </form>
-                </div>
-                <div class="bg-dark-card rounded-2xl border border-dark-border overflow-hidden">
-                    <div class="p-4 border-b border-dark-border bg-dark-card"><h3 class="font-bold text-white">Mensalidades do Mês</h3></div>
-                    <div class="overflow-x-auto bg-dark-bg">
-                        <table class="w-full text-sm text-left text-gray-200">
-                            <thead class="text-xs uppercase bg-dark-card border-b border-dark-border">
-                                <tr><th class="px-6 py-3">Data</th><th class="px-6 py-3">Sócio</th><th class="px-6 py-3">Setor</th><th class="px-6 py-3">Categoria</th><th class="px-6 py-3 text-right">Valor</th><th class="px-6 py-3 text-center">Ações</th></tr>
-                            </thead>
-                            <tbody id="lista-receitas" class="divide-y divide-dark-border bg-dark-bg"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
 
-            <!-- PRODUTOS SECTION -->
-            <section id="sec-produtos" class="page-section hidden">
-                <div class="bg-dark-card rounded-2xl border border-dark-border p-6 mb-8">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold text-white" id="prod-form-title">Registrar Venda de Produto</h3>
-                        <button type="button" id="btn-cancel-edit-prod" class="hidden text-gray-400 hover:text-white text-sm" onclick="cancelEdit('prod')">Cancelar Edição</button>
-                    </div>
-                    <form id="form-produto" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4 items-end">
-                        <input type="hidden" id="prod-id">
-                        <div class="lg:col-span-2">
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Descrição do Produto</label>
-                            <input type="text" id="prod-nome" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Ex: Camiseta Fitness">
-                        </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Setor</label>
-                            <div class="flex gap-2">
-                                <select id="prod-setor" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('sectors', 'Digite o nome do novo Setor:', 'prod-setor')" class="bg-brand-600 hover:bg-brand-500 text-white px-2 text-xs rounded-lg font-bold transition-colors whitespace-nowrap">+ Novo</button>
-                            </div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Modalidade</label>
+                            <select id="rec-categoria" onchange="togglePacoteField()" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="Mensalidade">Mensalidade</option>
+                                <option value="Diária">Diária</option>
+                                <option value="Pacote">Pacote (Ex: 3 Meses)</option>
+                                <option value="Consultoria">Protocolo de Consultoria</option>
+                            </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Categoria</label>
-                            <div class="flex gap-2">
-                                <select id="prod-categoria" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('catProduct', 'Digite a nova Categoria de Produto:', 'prod-categoria')" class="bg-brand-600 hover:bg-brand-500 text-white px-2 text-xs rounded-lg font-bold transition-colors whitespace-nowrap">+ Novo</button>
-                            </div>
+
+                        <div id="wrap-detalhe-plano">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Detalhe / Duração</label>
+                            <input type="text" id="rec-detalhe" placeholder="Ex: Plano Mensal / Trimestral" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Custo (R$)</label>
-                            <input type="number" id="prod-custo" step="0.01" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Custo Pago">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data Pagamento</label>
+                            <input type="date" id="rec-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Venda (R$)</label>
-                            <input type="number" id="prod-valor" step="0.01" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Valor Cobrado">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Valor Pago (R$)</label>
+                            <input type="number" id="rec-valor" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
-                        <div>
-                            <button type="submit" id="btn-submit-prod" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-medium py-2 px-2 rounded-lg transition-colors flex items-center justify-center gap-1 shadow-lg text-sm">
-                                <i data-lucide="check" class="w-4 h-4"></i> Salvar
+
+                        <div class="lg:col-span-6 flex justify-end mt-2">
+                            <button type="submit" class="w-full md:w-auto bg-dolphin-yellow hover:bg-dolphin-gold text-black font-black py-3 px-8 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-dolphin-yellow/10">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i> Lançar Receita
                             </button>
                         </div>
                     </form>
                 </div>
-                <div class="bg-dark-card rounded-2xl border border-dark-border overflow-hidden">
-                    <div class="p-4 border-b border-dark-border bg-dark-card"><h3 class="font-bold text-white">Vendas do Mês</h3></div>
-                    <div class="overflow-x-auto bg-dark-bg">
-                        <table class="w-full text-sm text-left text-gray-200">
-                            <thead class="text-xs uppercase bg-dark-card border-b border-dark-border">
+
+                <!-- Tabela de Receitas -->
+                <div class="bg-dolphin-card rounded-2xl border border-dolphin-border overflow-hidden">
+                    <div class="p-5 border-b border-dolphin-border flex justify-between items-center">
+                        <h3 class="font-bold text-white">Pagamentos Registrados no Período</h3>
+                        <span id="badge-total-receitas" class="px-3 py-1 rounded-full bg-dolphin-yellow/10 text-dolphin-yellow text-xs font-black">R$ 0,00</span>
+                    </div>
+                    <div class="overflow-x-auto table-wrapper">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs uppercase">
                                 <tr>
-                                    <th class="px-6 py-3">Data</th><th class="px-6 py-3">Produto</th><th class="px-6 py-3">Setor</th><th class="px-6 py-3">Categoria</th><th class="px-6 py-3 text-right">Custo</th><th class="px-6 py-3 text-right">Venda</th><th class="px-6 py-3 text-right">Lucro Un.</th><th class="px-6 py-3 text-center">Ações</th>
+                                    <th class="px-6 py-3.5">Data</th>
+                                    <th class="px-6 py-3.5">Aluno</th>
+                                    <th class="px-6 py-3.5">Modalidade</th>
+                                    <th class="px-6 py-3.5">Detalhe / Pacote</th>
+                                    <th class="px-6 py-3.5 text-right">Valor</th>
+                                    <th class="px-6 py-3.5 text-center">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody id="lista-produtos" class="divide-y divide-dark-border bg-dark-bg"></tbody>
+                            <tbody id="tabela-receitas" class="divide-y divide-dolphin-border"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- DESPESAS SECTION -->
-            <section id="sec-despesas" class="page-section hidden">
-                <div class="bg-dark-card rounded-2xl border border-dark-border p-6 mb-8">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold text-white" id="desp-form-title">Registrar Gastos Gerais/Despesas</h3>
-                        <button type="button" id="btn-cancel-edit-desp" class="hidden text-gray-400 hover:text-white text-sm" onclick="cancelEdit('desp')">Cancelar Edição</button>
-                    </div>
-                    <form id="form-despesa" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
-                        <input type="hidden" id="desp-id">
+            <!-- ==========================================
+                 3. LOJA & PRODUTOS (CUSTO E LUCRO AUTOMÁTICO)
+                 ========================================== -->
+            <section id="sec-produtos" class="page-section hidden space-y-6">
+                <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                    <h3 class="text-lg font-black text-white mb-1">Venda de Produtos & Suplementos</h3>
+                    <p class="text-xs text-zinc-400 mb-6">Informe o custo de aquisição e o valor de venda para cálculo automático do lucro líquido do produto.</p>
+
+                    <form id="form-produto" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
                         <div class="lg:col-span-2">
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Descrição</label>
-                            <input type="text" id="desp-desc" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Ex: Conta de Energia">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Nome do Produto</label>
+                            <input type="text" id="prod-nome" required placeholder="Ex: Whey Protein 900g / Camiseta" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Setor</label>
-                            <div class="flex gap-2">
-                                <select id="desp-setor" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('sectors', 'Digite o nome do novo Setor:', 'desp-setor')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 text-sm rounded-lg font-bold transition-colors whitespace-nowrap">+ Novo</button>
-                            </div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Qtd. Vendida</label>
+                            <input type="number" id="prod-qtd" value="1" min="1" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Categoria (Despesa)</label>
-                            <div class="flex gap-2">
-                                <select id="desp-categoria" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-2 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none"></select>
-                                <button type="button" onclick="quickAddConfig('catExpense', 'Digite a nova Categoria de Despesa:', 'desp-categoria')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 text-sm rounded-lg font-bold transition-colors whitespace-nowrap">+ Novo</button>
-                            </div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Custo Total (R$)</label>
+                            <input type="number" id="prod-custo" step="0.01" min="0" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">Valor (R$)</label>
-                            <input type="number" id="desp-valor" step="0.01" required class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="0.00">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Venda Total (R$)</label>
+                            <input type="number" id="prod-venda" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
+
                         <div>
-                            <button type="submit" id="btn-submit-desp" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg">
-                                <i data-lucide="check" class="w-4 h-4"></i> Salvar
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data</label>
+                            <input type="date" id="prod-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
+                        <div class="lg:col-span-6 flex justify-end mt-2">
+                            <button type="submit" class="w-full md:w-auto bg-dolphin-yellow hover:bg-dolphin-gold text-black font-black py-3 px-8 rounded-xl transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i> Registrar Venda
                             </button>
                         </div>
                     </form>
                 </div>
-                <div class="bg-dark-card rounded-2xl border border-dark-border overflow-hidden">
-                    <div class="p-4 border-b border-dark-border bg-dark-card"><h3 class="font-bold text-white">Gastos do Mês</h3></div>
-                    <div class="overflow-x-auto bg-dark-bg">
-                        <table class="w-full text-sm text-left text-gray-200">
-                            <thead class="text-xs uppercase bg-dark-card border-b border-dark-border">
-                                <tr><th class="px-6 py-3">Data</th><th class="px-6 py-3">Descrição</th><th class="px-6 py-3">Setor</th><th class="px-6 py-3">Categoria</th><th class="px-6 py-3 text-right">Valor</th><th class="px-6 py-3 text-center">Ações</th></tr>
+
+                <!-- Resumo Rápido Produtos -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-dolphin-card p-4 rounded-xl border border-dolphin-border">
+                        <span class="text-xs text-zinc-400 uppercase font-bold">Faturamento Bruto Loja</span>
+                        <p id="prod-resumo-venda" class="text-xl font-black text-white mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-dolphin-card p-4 rounded-xl border border-dolphin-border">
+                        <span class="text-xs text-zinc-400 uppercase font-bold">Custo Mercadoria (CMV)</span>
+                        <p id="prod-resumo-custo" class="text-xl font-black text-rose-400 mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-dolphin-card p-4 rounded-xl border border-emerald-500/30">
+                        <span class="text-xs text-zinc-400 uppercase font-bold">Lucro Líquido Produtos</span>
+                        <p id="prod-resumo-lucro" class="text-xl font-black text-emerald-400 mt-1">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <!-- Tabela Produtos -->
+                <div class="bg-dolphin-card rounded-2xl border border-dolphin-border overflow-hidden">
+                    <div class="overflow-x-auto table-wrapper">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3.5">Data</th>
+                                    <th class="px-6 py-3.5">Produto</th>
+                                    <th class="px-6 py-3.5 text-center">Qtd</th>
+                                    <th class="px-6 py-3.5 text-right">Custo</th>
+                                    <th class="px-6 py-3.5 text-right">Venda</th>
+                                    <th class="px-6 py-3.5 text-right">Lucro Real</th>
+                                    <th class="px-6 py-3.5 text-center">Ações</th>
+                                </tr>
                             </thead>
-                            <tbody id="lista-despesas" class="divide-y divide-dark-border bg-dark-bg"></tbody>
+                            <tbody id="tabela-produtos" class="divide-y divide-dolphin-border"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- RELATÓRIOS SECTION (TABULAR TIPO PDF) -->
-            <section id="sec-relatorios" class="page-section hidden">
-                <div class="flex justify-end mb-6 no-print">
-                    <button onclick="window.print()" class="bg-brand-600 hover:bg-brand-500 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-colors font-medium shadow-lg">
-                        <i data-lucide="printer" class="w-5 h-5"></i> Imprimir Relatório (A4)
+            <!-- ==========================================
+                 4. DESPESAS DA ACADEMIA
+                 ========================================== -->
+            <section id="sec-despesas" class="page-section hidden space-y-6">
+                <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                    <h3 class="text-lg font-black text-white mb-1">Lançar Despesas Operacionais</h3>
+                    <p class="text-xs text-zinc-400 mb-6">Controle gastos com Manutenção, Aluguel, Energia, Limpeza, Funcionários e outros.</p>
+
+                    <form id="form-despesa" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Categoria de Despesa</label>
+                            <select id="desp-categoria" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="Funcionários">Funcionários / Folha</option>
+                                <option value="Aluguel">Aluguel</option>
+                                <option value="Energia">Energia Elétrica</option>
+                                <option value="Manutenção">Manutenção de Equipamentos</option>
+                                <option value="Limpeza">Produtos / Serviço de Limpeza</option>
+                                <option value="Água / Internet">Água / Internet / Sistemas</option>
+                                <option value="Outros">Outras Despesas</option>
+                            </select>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Descrição / Observação</label>
+                            <input type="text" id="desp-desc" required placeholder="Ex: Troca de cabo de aço / Salário Instrutor" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data</label>
+                            <input type="date" id="desp-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Valor (R$)</label>
+                            <input type="number" id="desp-valor" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
+                        <div class="lg:col-span-5 flex justify-end mt-2">
+                            <button type="submit" class="w-full md:w-auto bg-rose-600 hover:bg-rose-500 text-white font-black py-3 px-8 rounded-xl transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="minus-circle" class="w-5 h-5"></i> Registrar Despesa
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tabela Despesas -->
+                <div class="bg-dolphin-card rounded-2xl border border-dolphin-border overflow-hidden">
+                    <div class="p-5 border-b border-dolphin-border flex justify-between items-center">
+                        <h3 class="font-bold text-white">Despesas Registradas no Período</h3>
+                        <span id="badge-total-despesas" class="px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 text-xs font-black">R$ 0,00</span>
+                    </div>
+                    <div class="overflow-x-auto table-wrapper">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-3.5">Data</th>
+                                    <th class="px-6 py-3.5">Categoria</th>
+                                    <th class="px-6 py-3.5">Descrição</th>
+                                    <th class="px-6 py-3.5 text-right">Valor</th>
+                                    <th class="px-6 py-3.5 text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-despesas" class="divide-y divide-dolphin-border"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 5. QUADRO SOCIETÁRIO & DIVISÃO DE PRÓ-LABORE
+                 ========================================== -->
+            <section id="sec-socios" class="page-section hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Configuração dos Sócios -->
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-border">
+                        <h3 class="text-lg font-black text-white mb-1">Quadro Societário DolphinFit</h3>
+                        <p class="text-xs text-zinc-400 mb-6">Defina os sócios e suas cotas de participação. O padrão configurado é 50% / 50% sobre o Lucro Líquido Real.</p>
+
+                        <div class="space-y-4 mb-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Nome da Academia / Empresa</label>
+                                <input type="text" id="conf-gym-name" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">CNPJ (Opcional para Relatórios)</label>
+                                <input type="text" id="conf-gym-cnpj" placeholder="00.000.000/0001-00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="border-t border-dolphin-border pt-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-xs font-black uppercase text-dolphin-yellow">Sócios & Cotas (%)</span>
+                                <button type="button" onclick="addPartnerRow()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-dolphin-yellow font-bold px-3 py-1.5 rounded-lg">+ Adicionar Sócio</button>
+                            </div>
+                            <div id="partners-editor-list" class="space-y-2.5">
+                                <!-- Linhas de sócios -->
+                            </div>
+                            <p id="partners-percent-warning" class="text-xs text-zinc-400 mt-3">Soma das cotas: <strong id="partners-total-pct" class="text-dolphin-yellow">100%</strong></p>
+                        </div>
+
+                        <button onclick="saveSociosConfig()" class="mt-6 w-full bg-dolphin-yellow hover:bg-dolphin-gold text-black font-black py-3 rounded-xl transition-all">
+                            Salvar Quadro Societário
+                        </button>
+                    </div>
+
+                    <!-- Simulação em Tempo Real do Pró-Labore -->
+                    <div class="bg-dolphin-card p-6 rounded-2xl border border-dolphin-yellow/40 flex flex-col justify-between">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-dolphin-yellow/10 text-dolphin-yellow text-xs font-black uppercase">Fechamento Automático</span>
+                            <h3 class="text-xl font-black text-white mt-3 mb-1">Apuração de Pró-Labore</h3>
+                            <p class="text-xs text-zinc-400 mb-6">Cálculo baseado no resultado líquido do período selecionado no topo.</p>
+
+                            <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-border space-y-2 mb-6">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-zinc-400">Faturamento Bruto:</span>
+                                    <span id="soc-sim-bruto" class="font-bold text-white">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-zinc-400">(-) Despesas + Custo Produtos:</span>
+                                    <span id="soc-sim-custos" class="font-bold text-rose-400">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-base pt-2 border-t border-dolphin-border">
+                                    <span class="font-bold text-dolphin-yellow">(=) Lucro Líquido Distribuível:</span>
+                                    <span id="soc-sim-liquido" class="font-black text-emerald-400">R$ 0,00</span>
+                                </div>
+                            </div>
+
+                            <div id="soc-cards-preview" class="space-y-3">
+                                <!-- Cards de divisão -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 6. RELATÓRIOS D3 & IMPRESSÃO FINAL (DIÁRIO E MENSAL)
+                 ========================================== -->
+            <section id="sec-relatorios" class="page-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print bg-dolphin-card p-4 rounded-2xl border border-dolphin-border">
+                    <div>
+                        <h3 class="font-bold text-white">Relatório Gerencial Consolidado</h3>
+                        <p class="text-xs text-zinc-400">Alterne entre <strong>Mensal</strong> e <strong>Diário</strong> no topo da página para gerar o fechamento desejado.</p>
+                    </div>
+                    <button onclick="window.print()" class="bg-dolphin-yellow hover:bg-dolphin-gold text-black font-black px-6 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-lg">
+                        <i data-lucide="printer" class="w-5 h-5"></i> Imprimir / Salvar PDF (A4)
                     </button>
                 </div>
 
-                <!-- CONTÊINER DO RELATÓRIO A4 -->
-                <div class="bg-dark-card border border-dark-border p-8 mx-auto" id="print-area" style="max-width: 210mm;">
+                <!-- FOLHA DE RELATÓRIO A4 -->
+                <div id="print-area" class="bg-dolphin-card border border-dolphin-border p-6 md:p-10 rounded-2xl mx-auto" style="max-width: 210mm;">
                     
-                    <!-- Cabeçalho do Relatório -->
-                    <div class="mb-8">
-                        <h2 id="rel-title-doc" class="text-2xl font-bold text-white mb-2">Balanço Financeiro Mensal - Maio/2026</h2>
-                        <p class="text-gray-400">Setor: <strong id="rel-setor-texto" class="text-white">Todos os Setores</strong></p>
+                    <!-- Cabeçalho do Documento -->
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-dolphin-yellow pb-5 mb-6 gap-4">
+                        <div>
+                            <h2 id="rel-header-gym" class="text-2xl font-black text-white uppercase tracking-tight">DOLPHINFIT ACADEMIA</h2>
+                            <p id="rel-header-cnpj" class="text-xs text-zinc-400 mt-0.5"></p>
+                        </div>
+                        <div class="sm:text-right">
+                            <span id="rel-badge-tipo" class="px-3 py-1 bg-dolphin-yellow text-black text-xs font-black uppercase rounded">FECHAMENTO MENSAL</span>
+                            <p id="rel-periodo-label" class="text-base font-bold text-white mt-1.5">Período: --</p>
+                        </div>
                     </div>
 
-                    <!-- Tabela 1: Detalhamento por Categorias -->
-                    <h4 class="font-bold text-white mb-2 uppercase">DETALHAMENTO POR CATEGORIAS</h4>
-                    <table class="w-full text-sm text-left mb-8 border border-dark-border border-collapse">
-                        <thead class="bg-dark-bg text-gray-400 uppercase text-xs">
+                    <!-- Bloco 1: Faturamento por Categoria -->
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">1. Detalhamento de Receitas por Categoria</h4>
+                    <table class="w-full text-sm text-left mb-6 border border-dolphin-border border-collapse">
+                        <thead>
                             <tr>
-                                <th class="px-4 py-3 border-b border-r border-dark-border w-1/4">Categoria</th>
-                                <th class="px-4 py-3 border-b border-r border-dark-border">Descrição</th>
-                                <th class="px-4 py-3 border-b border-r border-dark-border text-center w-24">Quantidade</th>
-                                <th class="px-4 py-3 border-b border-dark-border text-right w-32">Valor (R$)</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border">Categoria / Modalidade</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-center w-28">Qtd. Lanç.</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-right w-40">Faturamento (R$)</th>
                             </tr>
                         </thead>
-                        <tbody id="rel-detalhamento-body" class="divide-y divide-dark-border">
-                            <!-- Preenchido via JS -->
-                        </tbody>
+                        <tbody id="rel-tabela-receitas"></tbody>
                     </table>
 
-                    <!-- Tabela 2: Resumo Financeiro -->
-                    <h4 class="font-bold text-white mb-2 uppercase">RESUMO FINANCEIRO</h4>
-                    <table class="w-full text-sm text-left mb-8 border border-dark-border border-collapse">
-                        <tbody class="divide-y divide-dark-border">
+                    <!-- Bloco 2: Despesas por Categoria -->
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">2. Detalhamento de Despesas Operacionais</h4>
+                    <table class="w-full text-sm text-left mb-6 border border-dolphin-border border-collapse">
+                        <thead>
                             <tr>
-                                <td class="px-4 py-2 border-r border-dark-border text-gray-300 w-2/3">Total Receitas de Sócios</td>
-                                <td class="px-4 py-2 text-right text-white font-medium" id="rel-fim-socios">R$ 0,00</td>
+                                <th class="px-4 py-2.5 border border-dolphin-border">Categoria de Despesa</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-center w-28">Qtd. Lanç.</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-right w-40">Valor Pago (R$)</th>
                             </tr>
-                            <tr>
-                                <td class="px-4 py-2 border-r border-dark-border text-gray-300">Total Vendas de Produtos (Bruto)</td>
-                                <td class="px-4 py-2 text-right text-white font-medium" id="rel-fim-prod">R$ 0,00</td>
-                            </tr>
-                            <tr class="bg-dark-bg font-bold">
-                                <td class="px-4 py-2 border-r border-dark-border text-white">Faturamento Bruto Total</td>
-                                <td class="px-4 py-2 text-right text-white" id="rel-fim-fat">R$ 0,00</td>
-                            </tr>
-                            <tr>
-                                <td class="px-4 py-2 border-r border-dark-border text-gray-300">(-) Despesas Gerais</td>
-                                <td class="px-4 py-2 text-right text-rose-400 font-medium" id="rel-fim-custos">R$ 0,00</td>
-                            </tr>
-                            <tr>
-                                <td class="px-4 py-2 border-r border-dark-border text-gray-300">(-) Custo Mercadoria Vendida (CMV)</td>
-                                <td class="px-4 py-2 text-right text-rose-400 font-medium" id="rel-fim-custos-prod">R$ 0,00</td>
-                            </tr>
-                            <tr class="font-bold text-lg bg-dark-bg">
-                                <td class="px-4 py-3 border-r border-dark-border text-brand-400">LUCRO LÍQUIDO REAL</td>
-                                <td class="px-4 py-3 text-right text-brand-400" id="rel-fim-lucro">R$ 0,00</td>
-                            </tr>
-                            <tr>
-                                <td class="px-4 py-2 border-r border-dark-border text-gray-300">Margem de Lucro</td>
-                                <td class="px-4 py-2 text-right text-white font-medium" id="rel-fim-margem">0,00%</td>
-                            </tr>
-                        </tbody>
+                        </thead>
+                        <tbody id="rel-tabela-despesas"></tbody>
                     </table>
 
-                    <!-- Tabela 3: Pró-Labore -->
-                    <h4 class="font-bold text-white mb-2 uppercase">DIVISÃO DE PRÓ-LABORE (50/50)</h4>
-                    <table class="w-full text-sm text-left border border-dark-border border-collapse">
-                        <tbody class="divide-y divide-dark-border">
-                            <tr>
-                                <td class="px-4 py-3 border-r border-dark-border text-gray-300 w-2/3">Sócio 1</td>
-                                <td class="px-4 py-3 text-right text-white font-bold text-base" id="rel-socio1">R$ 0,00</td>
-                            </tr>
-                            <tr>
-                                <td class="px-4 py-3 border-r border-dark-border text-gray-300">Sócio 2</td>
-                                <td class="px-4 py-3 text-right text-white font-bold text-base" id="rel-socio2">R$ 0,00</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Footer do Relatório -->
-                    <div class="mt-8 text-xs text-gray-500 pt-4 border-t border-dark-border text-center">
-                        Observações: Documento detalhado para conferência mensal, contendo receitas, despesas, lucro líquido e distribuição entre sócios. Gerado por PowFit Pay.
+                    <!-- Gráfico D3 no Relatório -->
+                    <div class="mb-6 bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-zinc-400 mb-2">Análise Visual D3 (Receitas x Custos x Lucro)</h4>
+                        <div id="d3-report-chart" class="w-full h-44"></div>
                     </div>
 
+                    <!-- Bloco 3: DRE & Apuração de Lucro -->
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">3. Resumo Financeiro & Lucro Líquido</h4>
+                    <table class="w-full text-sm text-left mb-6 border border-dolphin-border border-collapse">
+                        <tbody>
+                            <tr>
+                                <td class="px-4 py-2 border border-dolphin-border text-zinc-300">(+) Faturamento Planos (Mensalidades, Diárias, Pacotes, Consultoria)</td>
+                                <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white" id="rel-dre-planos">R$ 0,00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2 border border-dolphin-border text-zinc-300">(+) Faturamento Bruto Venda de Produtos</td>
+                                <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white" id="rel-dre-prod-bruto">R$ 0,00</td>
+                            </tr>
+                            <tr class="font-bold">
+                                <td class="px-4 py-2.5 border border-dolphin-border text-dolphin-yellow">(=) FATURAMENTO BRUTO TOTAL</td>
+                                <td class="px-4 py-2.5 border border-dolphin-border text-right text-dolphin-yellow" id="rel-dre-bruto-total">R$ 0,00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2 border border-dolphin-border text-zinc-300">(-) Custo dos Produtos Vendidos (CMV)</td>
+                                <td class="px-4 py-2 border border-dolphin-border text-right text-rose-400" id="rel-dre-cmv">R$ 0,00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-2 border border-dolphin-border text-zinc-300">(-) Despesas Operacionais (Aluguel, Energia, Funcionários, Manutenção, Limpeza)</td>
+                                <td class="px-4 py-2 border border-dolphin-border text-right text-rose-400" id="rel-dre-despesas">R$ 0,00</td>
+                            </tr>
+                            <tr class="font-black text-base">
+                                <td class="px-4 py-3 border border-dolphin-border text-emerald-400">(=) LUCRO LÍQUIDO REAL DO PERÍODO</td>
+                                <td class="px-4 py-3 border border-dolphin-border text-right text-emerald-400" id="rel-dre-liquido">R$ 0,00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Bloco 4: Divisão Final de Pró-Labore -->
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">4. Divisão Final de Pró-Labore (Quadro Societário)</h4>
+                    <table class="w-full text-sm text-left border border-dolphin-border border-collapse">
+                        <thead>
+                            <tr>
+                                <th class="px-4 py-2 border border-dolphin-border">Sócio</th>
+                                <th class="px-4 py-2 border border-dolphin-border text-center w-32">Participação</th>
+                                <th class="px-4 py-2 border border-dolphin-border text-right w-40">Valor a Receber</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rel-tabela-socios"></tbody>
+                    </table>
+
+                    <div class="mt-6 pt-4 border-t border-dolphin-border flex justify-between items-center text-[11px] text-zinc-500">
+                        <span>DolphinFit - Sistema de Gerenciamento</span>
+                        <span id="rel-gerado-em">Gerado automaticamente</span>
+                    </div>
                 </div>
             </section>
 
-            <!-- CONFIGURAÇÕES SECTION -->
-            <section id="sec-configuracoes" class="page-section hidden no-print">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    
-                    <div class="bg-dark-card rounded-2xl border border-dark-border p-6">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="building" class="w-5 h-5 text-brand-400"></i> Dados do Clube</h3>
-                        <div class="space-y-4 mb-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-400 mb-1">Nome do Clube</label>
-                                <input type="text" id="conf-nome" class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-400 mb-1">CNPJ</label>
-                                <input type="text" id="conf-cnpj" class="w-full bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:ring-brand-500 focus:outline-none">
-                            </div>
-                        </div>
-                        <button onclick="salvarConfigGeral()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-medium py-2 rounded-lg transition-colors">Salvar Dados</button>
-                    </div>
-
-                    <div class="bg-dark-card rounded-2xl border border-dark-border p-6">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5 text-amber-400"></i> Gerenciar Setores</h3>
-                        <div class="flex gap-2 mb-4">
-                            <input type="text" id="novo-setor" class="flex-1 bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:outline-none" placeholder="Ex: Sede Principal">
-                            <button onclick="addConfigItem('sectors', 'novo-setor')" class="bg-amber-500 text-white px-4 rounded-lg hover:bg-amber-600 font-bold">+</button>
-                        </div>
-                        <ul id="lista-conf-setores" class="space-y-2 max-h-40 overflow-y-auto"></ul>
-                    </div>
-
-                    <div class="bg-dark-card rounded-2xl border border-dark-border p-6">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-emerald-400"></i> Categorias: Sócios</h3>
-                        <div class="flex gap-2 mb-4">
-                            <input type="text" id="nova-cat-rec" class="flex-1 bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:outline-none" placeholder="Ex: Mensalidade">
-                            <button onclick="addConfigItem('catIncome', 'nova-cat-rec')" class="bg-emerald-500 text-white px-4 rounded-lg hover:bg-emerald-600 font-bold">+</button>
-                        </div>
-                        <ul id="lista-conf-rec" class="space-y-2 max-h-40 overflow-y-auto"></ul>
-                    </div>
-
-                    <div class="bg-dark-card rounded-2xl border border-dark-border p-6">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i> Categorias: Produtos</h3>
-                        <div class="flex gap-2 mb-4">
-                            <input type="text" id="nova-cat-prod" class="flex-1 bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:outline-none" placeholder="Ex: Roupas">
-                            <button onclick="addConfigItem('catProduct', 'nova-cat-prod')" class="bg-indigo-500 text-white px-4 rounded-lg hover:bg-indigo-600 font-bold">+</button>
-                        </div>
-                        <ul id="lista-conf-prod" class="space-y-2 max-h-40 overflow-y-auto"></ul>
-                    </div>
-
-                    <div class="bg-dark-card rounded-2xl border border-dark-border p-6 md:col-span-2">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="trending-down" class="w-5 h-5 text-rose-400"></i> Categorias: Despesas</h3>
-                        <div class="flex gap-2 mb-4 max-w-md">
-                            <input type="text" id="nova-cat-desp" class="flex-1 bg-dark-bg border border-dark-border text-white rounded-lg px-4 py-2 focus:outline-none" placeholder="Ex: Conta de Luz">
-                            <button onclick="addConfigItem('catExpense', 'nova-cat-desp')" class="bg-rose-500 text-white px-4 rounded-lg hover:bg-rose-600 font-bold">+</button>
-                        </div>
-                        <ul id="lista-conf-desp" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-40 overflow-y-auto"></ul>
-                    </div>
-                </div>
-            </section>
         </main>
     </div>
 
-    <!-- Scripts (Firebase + Lógica) -->
+    <!-- ==========================================
+         FIREBASE SDK & LÓGICA DO SISTEMA
+         ========================================== -->
     <script type="module">
+        // Importações Firebase (compatível com navegador e suas credenciais)
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signInWithCustomToken, signInAnonymously, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { 
+            getAuth, 
+            GoogleAuthProvider, 
+            signInWithPopup, 
+            signInWithCustomToken, 
+            signInAnonymously, 
+            onAuthStateChanged, 
+            signOut 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            addDoc, 
+            setDoc, 
+            deleteDoc, 
+            onSnapshot 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            apiKey: "AIzaSyDEPiRtvVBLMbXBvW8OiZpb0oMnWT6jHek",
-            authDomain: "powfit-club-system.firebaseapp.com",
-            projectId: "powfit-club-system",
-            storageBucket: "powfit-club-system.firebasestorage.app",
-            messagingSenderId: "647514349670",
-            appId: "1:647514349670:web:5d3483c06939cf20798da7"
-        };
+        // Configuração oficial do seu projeto Firebase
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                apiKey: "AIzaSyDEPiRtvVBLMbXBvW8OiZpb0oMnWT6jHek",
+                authDomain: "powfit-club-system.firebaseapp.com",
+                projectId: "powfit-club-system",
+                storageBucket: "powfit-club-system.firebasestorage.app",
+                messagingSenderId: "647514349670",
+                appId: "1:647514349670:web:5d3483c06939cf20798da7"
+            };
+
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'powfit-club-system';
 
+        // Inicializar Firebase
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Estado Global da Aplicação
         let currentUser = null;
-        let transactions = [];
-        
-        let appSettings = { 
-            name: 'Nome do Clube', 
+        let allRecords = [];
+        let filterMode = 'mensal'; // 'mensal' ou 'diario'
+        const todayStr = new Date().toISOString().split('T')[0];
+        let selectedMonth = todayStr.slice(0, 7);
+        let selectedDay = todayStr;
+
+        // Configurações Padrão (Quadro Societário 50% / 50%)
+        let gymSettings = {
+            gymName: 'DolphinFit Academia',
             cnpj: '',
-            sectors: ['Sede Principal'],
-            catIncome: ['Associado(a)', 'Associação Temporária (Visitante)'],
-            catProduct: [], 
-            catExpense: []  
+            partners: [
+                { name: 'Sócio 1', percentage: 50 },
+                { name: 'Sócio 2', percentage: 50 }
+            ]
         };
 
-        let unsubTransactions = null;
+        let unsubRecords = null;
         let unsubSettings = null;
-        let currentMonthFilter = new Date().toISOString().slice(0, 7);
-        let currentSectorFilter = 'Todos';
 
-        const formatMoney = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
-        const formatDate = (dateStr) => { const [y, m, d] = dateStr.split('-'); return `${d}/${m}/${y}`; };
+        // Formatadores
+        const formatBRL = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
+        const formatDateBR = (iso) => {
+            if (!iso) return '-';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        };
 
-        const mesesNome = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        // Inicializar datas nos inputs
+        document.getElementById('filtro-mes').value = selectedMonth;
+        document.getElementById('filtro-dia').value = selectedDay;
+        document.getElementById('rec-data').value = todayStr;
+        document.getElementById('prod-data').value = todayStr;
+        document.getElementById('desp-data').value = todayStr;
 
-        lucide.createIcons();
-
-        window.customPrompt = (message) => {
+        // Modal Customizado (Substitui alert/confirm)
+        window.showModal = (title, msg, isConfirm = false) => {
             return new Promise((resolve) => {
-                const modal = document.getElementById('custom-prompt-modal');
-                const title = document.getElementById('custom-prompt-title');
-                const input = document.getElementById('custom-prompt-input');
-                const btnOk = document.getElementById('custom-prompt-btn-ok');
-                const btnCancel = document.getElementById('custom-prompt-btn-cancel');
+                const modal = document.getElementById('custom-modal');
+                const btnCancel = document.getElementById('modal-cancel');
+                const btnOk = document.getElementById('modal-ok');
 
-                title.textContent = message;
-                input.value = '';
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-msg').textContent = msg;
+                btnCancel.classList.toggle('hidden', !isConfirm);
                 modal.classList.remove('hidden');
-                input.focus();
 
-                const cleanup = () => {
-                    btnOk.onclick = null; btnCancel.onclick = null; input.onkeydown = null;
+                const close = (result) => {
                     modal.classList.add('hidden');
+                    btnOk.onclick = null;
+                    btnCancel.onclick = null;
+                    resolve(result);
                 };
 
-                btnOk.onclick = () => { resolve(input.value); cleanup(); };
-                btnCancel.onclick = () => { resolve(null); cleanup(); };
-                input.onkeydown = (e) => {
-                    if (e.key === 'Enter') { resolve(input.value); cleanup(); }
-                    if (e.key === 'Escape') { resolve(null); cleanup(); }
-                };
+                btnOk.onclick = () => close(true);
+                btnCancel.onclick = () => close(false);
             });
         };
 
-        window.customConfirm = (titleText, msgText) => {
-            return new Promise((resolve) => {
-                const modal = document.getElementById('custom-confirm-modal');
-                const title = document.getElementById('custom-confirm-title');
-                const msg = document.getElementById('custom-confirm-msg');
-                const btnOk = document.getElementById('custom-confirm-btn-ok');
-                const btnCancel = document.getElementById('custom-confirm-btn-cancel');
+        // Navegação entre abas
+        window.navigate = (sectionId) => {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`sec-${sectionId}`).classList.remove('hidden');
 
-                title.textContent = titleText;
-                msg.textContent = msgText;
-                modal.classList.remove('hidden');
-
-                const cleanup = () => {
-                    btnOk.onclick = null; btnCancel.onclick = null;
-                    modal.classList.add('hidden');
-                };
-
-                btnOk.onclick = () => { resolve(true); cleanup(); };
-                btnCancel.onclick = () => { resolve(false); cleanup(); };
-            });
-        };
-
-        document.getElementById('filtro-mes').value = currentMonthFilter;
-        document.getElementById('filtro-mes').addEventListener('change', (e) => { currentMonthFilter = e.target.value; updateUI(); });
-        document.getElementById('filtro-setor-global').addEventListener('change', (e) => { currentSectorFilter = e.target.value; updateUI(); });
-
-        window.navigate = (targetId) => {
-            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
-            document.getElementById(`sec-${targetId}`).classList.remove('hidden');
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if(btn.dataset.target === targetId) { btn.classList.add('bg-dark-border', 'text-white'); btn.classList.remove('text-gray-400'); } 
-                else { btn.classList.remove('bg-dark-border', 'text-white'); btn.classList.add('text-gray-400'); }
+                if (btn.dataset.target === sectionId) {
+                    btn.classList.add('bg-dolphin-yellow', 'text-black', 'font-black');
+                    btn.classList.remove('text-zinc-400', 'hover:bg-zinc-900', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-dolphin-yellow', 'text-black', 'font-black');
+                    btn.classList.add('text-zinc-400', 'hover:bg-zinc-900', 'hover:text-white');
+                }
             });
-            const titles = { 'dashboard': 'Dashboard', 'receitas': 'Sócios / Mensalidades', 'produtos': 'Venda de Produtos', 'despesas': 'Despesas / Gastos', 'relatorios': 'Relatório Financeiro', 'configuracoes': 'Configurações' };
-            document.getElementById('page-title').textContent = titles[targetId];
+
+            const titles = {
+                dashboard: 'Visão Geral',
+                receitas: 'Entradas & Planos',
+                produtos: 'Loja & Produtos',
+                despesas: 'Despesas Operacionais',
+                socios: 'Quadro Societário & Pró-Labore',
+                relatorios: 'Relatórios D3 & Fechamento'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId] || 'DolphinFit';
+
+            // Fechar menu mobile se aberto
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 1024) {
+                sidebar.classList.add('hidden');
+            }
+
+            renderAll();
         };
 
-        const initAuth = async () => {
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                await signInWithCustomToken(auth, __initial_auth_token);
-            } else { await signInAnonymously(auth); }
+        window.toggleMobileMenu = () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+        };
+
+        // Alternar Filtro Mensal / Diário
+        window.setFilterMode = (mode) => {
+            filterMode = mode;
+            const btnM = document.getElementById('btn-modo-mensal');
+            const btnD = document.getElementById('btn-modo-diario');
+            const wrapM = document.getElementById('wrap-filtro-mes');
+            const wrapD = document.getElementById('wrap-filtro-dia');
+
+            if (mode === 'mensal') {
+                btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all bg-dolphin-yellow text-black';
+                btnD.className = 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all text-zinc-400 hover:text-white';
+                wrapM.classList.remove('hidden');
+                wrapD.classList.add('hidden');
+            } else {
+                btnD.className = 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all bg-dolphin-yellow text-black';
+                btnM.className = 'px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all text-zinc-400 hover:text-white';
+                wrapD.classList.remove('hidden');
+                wrapM.classList.add('hidden');
+            }
+            renderAll();
+        };
+
+        document.getElementById('filtro-mes').addEventListener('change', (e) => {
+            selectedMonth = e.target.value;
+            renderAll();
+        });
+
+        document.getElementById('filtro-dia').addEventListener('change', (e) => {
+            selectedDay = e.target.value;
+            renderAll();
+        });
+
+        window.togglePacoteField = () => {
+            const cat = document.getElementById('rec-categoria').value;
+            const input = document.getElementById('rec-detalhe');
+            if (cat === 'Pacote') {
+                input.placeholder = 'Ex: Pacote Trimestral (3 meses)';
+            } else if (cat === 'Consultoria') {
+                input.placeholder = 'Ex: Protocolo Hipertrofia / Dieta';
+            } else if (cat === 'Diária') {
+                input.placeholder = 'Ex: Treino Avulso';
+            } else {
+                input.placeholder = 'Ex: Musculação Livre';
+            }
+        };
+
+        // ==========================================
+        // AUTENTICAÇÃO GOOGLE & FIREBASE
+        // ==========================================
+        const initAuthentication = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                }
+            } catch (err) {
+                console.error("Erro token inicial:", err);
+            }
         };
 
         document.getElementById('btn-google-login').addEventListener('click', async () => {
-            const provider = new GoogleAuthProvider();
+            const statusEl = document.getElementById('login-status');
+            statusEl.classList.remove('hidden');
             try {
-                document.getElementById('login-loading').classList.remove('hidden');
+                const provider = new GoogleAuthProvider();
                 await signInWithPopup(auth, provider);
-            } catch (error) { console.error("Erro:", error); } 
-            finally { document.getElementById('login-loading').classList.add('hidden'); }
+            } catch (error) {
+                console.error("Erro no login Google:", error);
+                statusEl.classList.add('hidden');
+                await window.showModal(
+                    "Erro no Login Google", 
+                    "Verifique se o domínio está autorizado no Firebase Authentication ou se os pop-ups estão permitidos no navegador."
+                );
+            }
         });
 
-        document.getElementById('btn-logout').addEventListener('click', async () => { await signOut(auth); window.location.reload(); });
-        document.getElementById('btn-logout-header').addEventListener('click', async () => { await signOut(auth); window.location.reload(); });
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            const confirmOut = await window.showModal("Sair do Sistema", "Deseja encerrar sua sessão na DolphinFit?", true);
+            if (confirmOut) {
+                await signOut(auth);
+            }
+        });
 
         onAuthStateChanged(auth, (user) => {
+            const loginScreen = document.getElementById('login-screen');
+            const appContainer = document.getElementById('app-container');
+
             if (user) {
                 currentUser = user;
-                if(!user.isAnonymous) {
-                    document.getElementById('user-name').textContent = user.displayName || "Usuário";
-                    if(user.photoURL) {
-                        const img = document.getElementById('user-avatar');
-                        img.src = user.photoURL; img.classList.remove('hidden');
-                        document.getElementById('user-avatar-fallback').classList.add('hidden');
-                    }
-                    const ls = document.getElementById('login-screen');
-                    ls.classList.add('opacity-0', 'pointer-events-none');
-                    setTimeout(() => ls.classList.add('hidden'), 300);
-                    document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('user-name').textContent = user.displayName || 'Gestor DolphinFit';
+                document.getElementById('user-email').textContent = user.email || 'Conta Google Conectada';
+
+                if (user.photoURL) {
+                    const avatar = document.getElementById('user-avatar');
+                    avatar.src = user.photoURL;
+                    avatar.classList.remove('hidden');
+                    document.getElementById('user-avatar-fallback').classList.add('hidden');
                 }
-                loadUserData();
+
+                loginScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                subscribeFirestoreData(user.uid);
             } else {
                 currentUser = null;
-                document.getElementById('login-screen').classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-                document.getElementById('app-container').classList.add('hidden');
+                if (unsubRecords) unsubRecords();
+                if (unsubSettings) unsubSettings();
+                loginScreen.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+            }
+            lucide.createIcons();
+        });
+
+        // ==========================================
+        // FIRESTORE (CAMINHOS ESTRITOS POR USUÁRIO)
+        // ==========================================
+        const subscribeFirestoreData = (uid) => {
+            if (!uid) return;
+
+            // 1. Configurações e Quadro Societário
+            const settingsDoc = doc(db, 'artifacts', appId, 'users', uid, 'settings', 'dolphinfit_config');
+            unsubSettings = onSnapshot(settingsDoc, (snap) => {
+                if (snap.exists()) {
+                    gymSettings = { ...gymSettings, ...snap.data() };
+                }
+                applySettingsUI();
+                renderAll();
+            }, (error) => {
+                console.error("Erro ao ler configurações:", error);
+            });
+
+            // 2. Registros Financeiros (Receitas, Produtos, Despesas)
+            const recordsCol = collection(db, 'artifacts', appId, 'users', uid, 'records');
+            unsubRecords = onSnapshot(recordsCol, (snapshot) => {
+                allRecords = [];
+                snapshot.forEach((docItem) => {
+                    allRecords.push({ id: docItem.id, ...docItem.data() });
+                });
+                // Ordenação em memória por data decrescente
+                allRecords.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+                renderAll();
+            }, (error) => {
+                console.error("Erro ao ler registros:", error);
+            });
+        };
+
+        // ==========================================
+        // SALVAR LANÇAMENTOS NO FIRESTORE
+        // ==========================================
+        document.getElementById('form-receita').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const record = {
+                kind: 'income',
+                student: document.getElementById('rec-aluno').value.trim(),
+                category: document.getElementById('rec-categoria').value,
+                detail: document.getElementById('rec-detalhe').value.trim() || document.getElementById('rec-categoria').value,
+                date: document.getElementById('rec-data').value,
+                amount: parseFloat(document.getElementById('rec-valor').value),
+                createdAt: Date.now()
+            };
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'records'), record);
+                e.target.reset();
+                document.getElementById('rec-data').value = todayStr;
+            } catch (err) {
+                console.error(err);
+                await window.showModal("Erro", "Não foi possível salvar o lançamento.");
             }
         });
 
-        initAuth();
-
-        const loadUserData = () => {
-            if (!currentUser) return;
-            const uid = currentUser.uid;
-            
-            if (unsubTransactions) unsubTransactions();
-            if (unsubSettings) unsubSettings();
-
-            const transRef = collection(db, 'artifacts', appId, 'users', uid, 'transactions');
-            const settingsRef = doc(db, 'artifacts', appId, 'users', uid, 'settings', 'geral');
-
-            unsubSettings = onSnapshot(settingsRef, (docSnap) => {
-                if (docSnap.exists()) { appSettings = { ...appSettings, ...docSnap.data() }; }
-                applySettingsToUI();
-            }, (err) => console.error(err));
-
-            unsubTransactions = onSnapshot(transRef, (snapshot) => {
-                transactions = [];
-                snapshot.forEach(doc => transactions.push({ id: doc.id, ...doc.data() }));
-                transactions.sort((a, b) => new Date(b.date) - new Date(a.date) || b.timestamp - a.timestamp);
-                updateUI();
-            }, (err) => console.error(err));
-        };
-
-        const applySettingsToUI = () => {
-            document.getElementById('club-header-name').textContent = appSettings.name;
-            document.getElementById('rel-club-name').textContent = appSettings.name;
-            document.getElementById('rel-club-cnpj').textContent = appSettings.cnpj ? `CNPJ: ${appSettings.cnpj}` : '';
-            document.getElementById('conf-nome').value = appSettings.name || '';
-            document.getElementById('conf-cnpj').value = appSettings.cnpj || '';
-
-            const aviso = document.getElementById('aviso-config');
-            if(!appSettings.sectors || appSettings.sectors.length === 0) aviso.classList.remove('hidden');
-            else aviso.classList.add('hidden');
-
-            updateSelectOptions('filtro-setor-global', ['Todos', ...(appSettings.sectors || [])]);
-            updateSelectOptions('rec-setor', appSettings.sectors || []);
-            updateSelectOptions('prod-setor', appSettings.sectors || []);
-            updateSelectOptions('desp-setor', appSettings.sectors || []);
-
-            updateSelectOptions('rec-categoria', appSettings.catIncome || []);
-            updateSelectOptions('prod-categoria', appSettings.catProduct || []);
-            updateSelectOptions('desp-categoria', appSettings.catExpense || []);
-
-            document.getElementById('filtro-setor-global').value = currentSectorFilter;
-            renderConfigLists();
-            updateUI();
-        };
-
-        const updateSelectOptions = (elementId, optionsArray) => {
-            const el = document.getElementById(elementId);
-            const val = el.value; 
-            el.innerHTML = optionsArray.length === 0 ? '<option value="" disabled selected>Clique em + Novo</option>' : '';
-            optionsArray.forEach(opt => {
-                if(opt === 'Todos') el.innerHTML += `<option value="${opt}">Todos os Setores</option>`;
-                else el.innerHTML += `<option value="${opt}">${opt}</option>`;
-            });
-            if(optionsArray.includes(val)) el.value = val;
-        };
-
-        const updateUI = () => {
-            const txFiltradas = transactions.filter(t => t.date.startsWith(currentMonthFilter) && (currentSectorFilter === 'Todos' || t.sector === currentSectorFilter));
-            
-            let totRec = 0, totProdVenda = 0, totProdCusto = 0, totDesp = 0;
-            const resRec = {}, resProd = {}, resDesp = {};
-            const htmlRec = [], htmlProd = [], htmlDesp = [], htmlDash = [];
-
-            txFiltradas.forEach(t => {
-                const actionButtons = `
-                    <div class="flex justify-center gap-2">
-                        <button onclick="editarTransacao('${t.id}')" class="text-blue-400 hover:text-blue-300 p-1" title="Editar"><i data-lucide="edit" class="w-4 h-4"></i></button>
-                        <button onclick="deletarTransacao('${t.id}')" class="text-rose-400 hover:text-rose-300 p-1" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </div>`;
-
-                if (t.type === 'income') { 
-                    totRec += t.amount; 
-                    if(!resRec[t.category]) resRec[t.category] = { amount: 0, count: 0 };
-                    resRec[t.category].amount += t.amount; resRec[t.category].count += 1;
-                    
-                    htmlRec.push(`<tr class="bg-dark-card hover:bg-dark-border/50"><td class="px-6 py-3 text-gray-400 whitespace-nowrap">${formatDate(t.date)}</td><td class="px-6 py-3 font-medium text-white">${t.description}</td><td class="px-6 py-3 text-gray-400">${t.sector || '-'}</td><td class="px-6 py-3 text-emerald-400">${t.category}</td><td class="px-6 py-3 text-right font-bold text-emerald-400">${formatMoney(t.amount)}</td><td class="px-6 py-3">${actionButtons}</td></tr>`); 
-                }
-                else if (t.type === 'product') { 
-                    const custo = t.costAmount || 0; const lucroItem = t.amount - custo;
-                    totProdVenda += t.amount; totProdCusto += custo;
-                    if(!resProd[t.category]) resProd[t.category] = { amount: 0, count: 0 };
-                    resProd[t.category].amount += t.amount; resProd[t.category].count += 1;
-                    
-                    htmlProd.push(`<tr class="bg-dark-card hover:bg-dark-border/50"><td class="px-6 py-3 text-gray-400 whitespace-nowrap">${formatDate(t.date)}</td><td class="px-6 py-3 font-medium text-white">${t.description}</td><td class="px-6 py-3 text-gray-400">${t.sector || '-'}</td><td class="px-6 py-3 text-indigo-400">${t.category}</td><td class="px-6 py-3 text-right text-rose-400">${formatMoney(custo)}</td><td class="px-6 py-3 text-right font-bold text-indigo-400">${formatMoney(t.amount)}</td><td class="px-6 py-3 text-right font-bold text-emerald-400">${formatMoney(lucroItem)}</td><td class="px-6 py-3">${actionButtons}</td></tr>`); 
-                }
-                else if (t.type === 'expense') { 
-                    totDesp += t.amount; 
-                    if(!resDesp[t.category]) resDesp[t.category] = { amount: 0, count: 0 };
-                    resDesp[t.category].amount += t.amount; resDesp[t.category].count += 1;
-                    
-                    htmlDesp.push(`<tr class="bg-dark-card hover:bg-dark-border/50"><td class="px-6 py-3 text-gray-400 whitespace-nowrap">${formatDate(t.date)}</td><td class="px-6 py-3 font-medium text-white">${t.description}</td><td class="px-6 py-3 text-gray-400">${t.sector || '-'}</td><td class="px-6 py-3 text-rose-400">${t.category}</td><td class="px-6 py-3 text-right font-bold text-rose-400">${formatMoney(t.amount)}</td><td class="px-6 py-3">${actionButtons}</td></tr>`); 
-                }
-            });
-
-            txFiltradas.slice(0, 8).forEach(t => {
-                const colors = { income: 'emerald', product: 'indigo', expense: 'rose' };
-                const c = colors[t.type];
-                const typeName = t.type === 'income' ? 'Sócio' : t.type === 'product' ? 'Produto' : 'Despesa';
-                htmlDash.push(`<tr class="bg-dark-bg border-b border-dark-border/50 last:border-0"><td class="px-4 py-3 text-gray-400 text-xs uppercase">${typeName}</td><td class="px-4 py-3 font-medium text-white">${t.description}</td><td class="px-4 py-3 text-gray-400">${t.category}</td><td class="px-4 py-3 text-gray-400 text-xs">${t.sector || '-'}</td><td class="px-4 py-3 text-right font-bold text-${c}-400">${formatMoney(t.amount)}</td></tr>`);
-            });
-
-            const faturamentoBruto = totRec + totProdVenda;
-            const custosTotais = totDesp + totProdCusto;
-            const lucroLiquido = faturamentoBruto - custosTotais;
-            const margemLucro = faturamentoBruto > 0 ? (lucroLiquido / faturamentoBruto) * 100 : 0;
-            const proLabore = lucroLiquido > 0 ? lucroLiquido / 2 : 0;
-
-            // Updates Dashboard Cards
-            document.getElementById('dash-faturamento-socios').textContent = formatMoney(totRec);
-            document.getElementById('dash-faturamento-produtos').textContent = formatMoney(totProdVenda);
-            document.getElementById('dash-despesas').textContent = formatMoney(custosTotais); 
-            document.getElementById('dash-lucro').textContent = formatMoney(lucroLiquido);
-            document.getElementById('dash-lucro').className = `text-2xl font-bold ${lucroLiquido >= 0 ? 'text-brand-400' : 'text-rose-400'}`;
-            document.getElementById('dash-socio1').textContent = formatMoney(proLabore);
-            document.getElementById('dash-socio2').textContent = formatMoney(proLabore);
-
-            // Tabela Dash e Abas
-            document.getElementById('dash-table-recentes').innerHTML = htmlDash.join('') || '<tr class="bg-dark-bg"><td colspan="5" class="px-4 py-3 text-center text-gray-500">Nenhum registro.</td></tr>';
-            document.getElementById('lista-receitas').innerHTML = htmlRec.join('') || '<tr class="bg-dark-card"><td colspan="6" class="px-6 py-4 text-center text-gray-500">Nenhum registro.</td></tr>';
-            document.getElementById('lista-produtos').innerHTML = htmlProd.join('') || '<tr class="bg-dark-card"><td colspan="8" class="px-6 py-4 text-center text-gray-500">Nenhum registro.</td></tr>';
-            document.getElementById('lista-despesas').innerHTML = htmlDesp.join('') || '<tr class="bg-dark-card"><td colspan="6" class="px-6 py-4 text-center text-gray-500">Nenhum registro.</td></tr>';
-
-            // --- LÓGICA DO RELATÓRIO A4 ---
-            
-            // Formatador de Mes/Ano Header
-            const [anoRel, mesRel] = currentMonthFilter.split('-');
-            const strMesAno = `${mesesNome[parseInt(mesRel) - 1]} / ${anoRel}`;
-            document.getElementById('rel-title-doc').textContent = `Balanço Financeiro Mensal - ${strMesAno}`;
-            document.getElementById('rel-setor-texto').textContent = currentSectorFilter === 'Todos' ? 'Todos os Setores' : currentSectorFilter;
-            
-            // Popula Tabela "DETALHAMENTO POR CATEGORIAS"
-            let htmlDetalhamento = '';
-            const addLinhaDetalhe = (categoriaNome, desc, qtd, valor) => {
-                htmlDetalhamento += `
-                    <tr>
-                        <td class="px-4 py-2 border-r border-b border-dark-border text-gray-300 bg-dark-bg">${categoriaNome}</td>
-                        <td class="px-4 py-2 border-r border-b border-dark-border text-white">${desc}</td>
-                        <td class="px-4 py-2 border-r border-b border-dark-border text-center text-gray-300">${qtd}</td>
-                        <td class="px-4 py-2 border-b border-dark-border text-right text-white">${formatMoney(valor)}</td>
-                    </tr>`;
-            };
-
-            for(let k in resRec) addLinhaDetalhe('Receitas de Sócios', k, resRec[k].count, resRec[k].amount);
-            for(let k in resProd) addLinhaDetalhe('Vendas de Produtos', k, resProd[k].count, resProd[k].amount);
-            for(let k in resDesp) addLinhaDetalhe('Despesas Gerais', k, resDesp[k].count, resDesp[k].amount);
-            
-            if(!htmlDetalhamento) htmlDetalhamento = '<tr><td colspan="4" class="px-4 py-4 text-center text-gray-500 border-b border-dark-border">Sem transações no período.</td></tr>';
-            document.getElementById('rel-detalhamento-body').innerHTML = htmlDetalhamento;
-
-            // Valores de Resumo
-            document.getElementById('rel-fim-socios').textContent = formatMoney(totRec);
-            document.getElementById('rel-fim-prod').textContent = formatMoney(totProdVenda);
-            document.getElementById('rel-fim-fat').textContent = formatMoney(faturamentoBruto);
-            document.getElementById('rel-fim-custos').textContent = formatMoney(totDesp);
-            document.getElementById('rel-fim-custos-prod').textContent = formatMoney(totProdCusto);
-            document.getElementById('rel-fim-lucro').textContent = formatMoney(lucroLiquido);
-            document.getElementById('rel-fim-margem').textContent = margemLucro.toFixed(2).replace('.', ',') + '%';
-            
-            document.getElementById('rel-socio1').textContent = formatMoney(proLabore);
-            document.getElementById('rel-socio2').textContent = formatMoney(proLabore);
-
-            lucide.createIcons();
-        };
-
-        const handleFormSubmit = async (e, type, prefix) => {
+        document.getElementById('form-produto').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
-            
-            const idToEdit = document.getElementById(`${prefix}-id`).value;
-            const desc = document.getElementById(`${prefix}-nome`)?.value || document.getElementById(`${prefix}-desc`)?.value;
-            const catEl = document.getElementById(`${prefix}-categoria`);
-            const setEl = document.getElementById(`${prefix}-setor`);
-            
-            if(!catEl.value || !setEl.value) { 
-                await window.customConfirm("Atenção", "Por favor, selecione a Categoria e o Setor."); 
-                return; 
-            }
 
-            const payload = {
-                type: type, 
-                description: desc, 
-                category: catEl.value, 
-                sector: setEl.value, 
-                amount: parseFloat(document.getElementById(`${prefix}-valor`).value)
+            const cost = parseFloat(document.getElementById('prod-custo').value) || 0;
+            const sale = parseFloat(document.getElementById('prod-venda').value) || 0;
+
+            const record = {
+                kind: 'product',
+                productName: document.getElementById('prod-nome').value.trim(),
+                quantity: parseInt(document.getElementById('prod-qtd').value) || 1,
+                cost: cost,
+                amount: sale,
+                profit: sale - cost,
+                date: document.getElementById('prod-data').value,
+                createdAt: Date.now()
             };
-
-            if (type === 'product') {
-                const custo = parseFloat(document.getElementById(`${prefix}-custo`).value);
-                payload.costAmount = isNaN(custo) ? 0 : custo;
-            }
 
             try {
-                if (idToEdit) {
-                    const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', idToEdit);
-                    await updateDoc(ref, payload);
-                    cancelEdit(prefix); 
-                } else {
-                    payload.date = new Date().toISOString().split('T')[0];
-                    payload.timestamp = Date.now();
-                    await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions'), payload);
-                    e.target.reset();
-                }
-            } catch (err) { console.error("Erro submit:", err); }
-        };
-
-        document.getElementById('form-receita').addEventListener('submit', e => handleFormSubmit(e, 'income', 'rec'));
-        document.getElementById('form-produto').addEventListener('submit', e => handleFormSubmit(e, 'product', 'prod'));
-        document.getElementById('form-despesa').addEventListener('submit', e => handleFormSubmit(e, 'expense', 'desp'));
-
-        window.editarTransacao = (id) => {
-            const t = transactions.find(x => x.id === id);
-            if(!t) return;
-
-            let prefix = '';
-            if(t.type === 'income') prefix = 'rec';
-            else if(t.type === 'product') prefix = 'prod';
-            else if(t.type === 'expense') prefix = 'desp';
-
-            document.getElementById(`${prefix}-form-title`).innerHTML = `<span class="text-blue-400">Editando Registro</span>`;
-            document.getElementById(`btn-cancel-edit-${prefix}`).classList.remove('hidden');
-            const btnSubmit = document.getElementById(`btn-submit-${prefix}`);
-            btnSubmit.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Atualizar`;
-            btnSubmit.className = "w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 px-4 rounded-lg flex justify-center gap-2 shadow-lg";
-
-            document.getElementById(`${prefix}-id`).value = t.id;
-            const descEl = document.getElementById(`${prefix}-nome`) || document.getElementById(`${prefix}-desc`);
-            descEl.value = t.description;
-            document.getElementById(`${prefix}-setor`).value = t.sector;
-            document.getElementById(`${prefix}-categoria`).value = t.category;
-            document.getElementById(`${prefix}-valor`).value = t.amount;
-            
-            if(t.type === 'product') {
-                document.getElementById(`${prefix}-custo`).value = t.costAmount || 0;
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'records'), record);
+                e.target.reset();
+                document.getElementById('prod-qtd').value = 1;
+                document.getElementById('prod-data').value = todayStr;
+            } catch (err) {
+                console.error(err);
+                await window.showModal("Erro", "Não foi possível salvar a venda do produto.");
             }
+        });
 
-            lucide.createIcons();
-            document.getElementById(`sec-${prefix === 'rec' ? 'receitas' : prefix === 'prod' ? 'produtos' : 'despesas'}`).scrollIntoView({ behavior: 'smooth' });
-        };
-
-        window.cancelEdit = (prefix) => {
-            document.getElementById(`form-${prefix === 'rec' ? 'receita' : prefix === 'prod' ? 'produto' : 'despesa'}`).reset();
-            document.getElementById(`${prefix}-id`).value = '';
-            
-            const titles = { rec: 'Registrar Pagamento de Sócio', prod: 'Registrar Venda de Produto', desp: 'Registrar Gastos/Despesas' };
-            const btnColors = { rec: 'emerald', prod: 'indigo', desp: 'rose' };
-            const c = btnColors[prefix];
-
-            document.getElementById(`${prefix}-form-title`).textContent = titles[prefix];
-            document.getElementById(`btn-cancel-edit-${prefix}`).classList.add('hidden');
-            
-            const btnSubmit = document.getElementById(`btn-submit-${prefix}`);
-            btnSubmit.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Salvar`;
-            btnSubmit.className = `w-full bg-${c}-500 hover:bg-${c}-600 text-white font-medium py-2 px-4 rounded-lg flex justify-center gap-1 shadow-lg text-sm`;
-            lucide.createIcons();
-        };
-
-        window.deletarTransacao = async (id) => {
+        document.getElementById('form-despesa').addEventListener('submit', async (e) => {
+            e.preventDefault();
             if (!currentUser) return;
-            const confirmou = await window.customConfirm("Excluir Registro", "Esta ação não pode ser desfeita. Deseja realmente excluir este lançamento?");
-            if (confirmou) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', id));
-            }
-        };
 
-        const saveSettingsToFirebase = async () => {
-            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'geral'), appSettings);
-        };
-
-        window.salvarConfigGeral = async () => {
-            if(!currentUser) return;
-            appSettings.name = document.getElementById('conf-nome').value;
-            appSettings.cnpj = document.getElementById('conf-cnpj').value;
-            await saveSettingsToFirebase();
-        };
-
-        window.quickAddConfig = async (listKey, promptText, selectId) => {
-            if(!currentUser) return;
-            const val = await window.customPrompt(promptText);
-            if(val && val.trim() !== '') {
-                const item = val.trim();
-                if(!appSettings[listKey]) appSettings[listKey] = [];
-                
-                if(!appSettings[listKey].includes(item)) {
-                    appSettings[listKey].push(item);
-                    await saveSettingsToFirebase();
-                    
-                    let tentativas = 0;
-                    let checkInterval = setInterval(() => {
-                        const el = document.getElementById(selectId);
-                        if(el && Array.from(el.options).some(opt => opt.value === item)) {
-                            el.value = item;
-                            clearInterval(checkInterval);
-                        }
-                        tentativas++;
-                        if(tentativas > 20) clearInterval(checkInterval);
-                    }, 100);
-
-                } else {
-                    await window.customConfirm("Aviso", "Esta opção já existe na lista.");
-                }
-            }
-        };
-
-        window.addConfigItem = async (listKey, inputId) => {
-            const val = document.getElementById(inputId).value.trim();
-            if(val) {
-                if(!appSettings[listKey]) appSettings[listKey] = [];
-                if(!appSettings[listKey].includes(val)) {
-                    appSettings[listKey].push(val);
-                    document.getElementById(inputId).value = '';
-                    await saveSettingsToFirebase();
-                }
-            }
-        };
-
-        window.remConfigItem = async (listKey, index) => {
-            const confirmou = await window.customConfirm("Remover Categoria", "Deseja remover esta configuração?");
-            if(confirmou) {
-                appSettings[listKey].splice(index, 1);
-                await saveSettingsToFirebase();
-            }
-        };
-
-        const renderConfigLists = () => {
-            const render = (listKey, elementId) => {
-                const arr = appSettings[listKey] || [];
-                document.getElementById(elementId).innerHTML = arr.map((item, idx) => `<li class="flex justify-between items-center bg-dark-bg px-3 py-2 rounded-lg border border-dark-border"><span class="text-gray-300 text-sm">${item}</span><button onclick="remConfigItem('${listKey}', ${idx})" class="text-rose-400 hover:text-rose-500"><i data-lucide="x" class="w-4 h-4"></i></button></li>`).join('');
+            const record = {
+                kind: 'expense',
+                category: document.getElementById('desp-categoria').value,
+                description: document.getElementById('desp-desc').value.trim(),
+                date: document.getElementById('desp-data').value,
+                amount: parseFloat(document.getElementById('desp-valor').value),
+                createdAt: Date.now()
             };
-            render('sectors', 'lista-conf-setores');
-            render('catIncome', 'lista-conf-rec');
-            render('catProduct', 'lista-conf-prod');
-            render('catExpense', 'lista-conf-desp');
+
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'records'), record);
+                e.target.reset();
+                document.getElementById('desp-data').value = todayStr;
+            } catch (err) {
+                console.error(err);
+                await window.showModal("Erro", "Não foi possível registrar a despesa.");
+            }
+        });
+
+        window.deleteRecord = async (id) => {
+            if (!currentUser) return;
+            const ok = await window.showModal("Excluir Registro", "Tem certeza que deseja apagar este lançamento permanentemente?", true);
+            if (ok) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'records', id));
+            }
+        };
+
+        // ==========================================
+        // QUADRO SOCIETÁRIO (EDITAR & SALVAR)
+        // ==========================================
+        const applySettingsUI = () => {
+            document.getElementById('gym-name-display').textContent = gymSettings.gymName || 'DolphinFit Academia';
+            document.getElementById('conf-gym-name').value = gymSettings.gymName || '';
+            document.getElementById('conf-gym-cnpj').value = gymSettings.cnpj || '';
+
+            const container = document.getElementById('partners-editor-list');
+            container.innerHTML = '';
+            (gymSettings.partners || []).forEach((p, idx) => {
+                container.innerHTML += `
+                    <div class="flex items-center gap-2 partner-row">
+                        <input type="text" value="${p.name}" placeholder="Nome do Sócio" class="partner-name flex-1 bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        <div class="flex items-center bg-dolphin-black border border-dolphin-border rounded-xl px-3 py-2 w-28">
+                            <input type="number" value="${p.percentage}" min="0" max="100" step="0.1" oninput="updatePartnerPctSum()" class="partner-pct w-full bg-transparent text-dolphin-yellow font-bold text-sm text-right focus:outline-none">
+                            <span class="text-zinc-500 text-xs ml-1">%</span>
+                        </div>
+                        ${gymSettings.partners.length > 1 ? `
+                        <button type="button" onclick="removePartnerRow(this)" class="p-2 text-rose-400 hover:bg-rose-500/10 rounded-lg">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+                `;
+            });
+            updatePartnerPctSum();
             lucide.createIcons();
         };
 
+        window.addPartnerRow = () => {
+            const container = document.getElementById('partners-editor-list');
+            const count = container.querySelectorAll('.partner-row').length + 1;
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2 partner-row';
+            div.innerHTML = `
+                <input type="text" value="Sócio ${count}" placeholder="Nome do Sócio" class="partner-name flex-1 bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2 text-sm focus:border-dolphin-yellow focus:outline-none">
+                <div class="flex items-center bg-dolphin-black border border-dolphin-border rounded-xl px-3 py-2 w-28">
+                    <input type="number" value="0" min="0" max="100" step="0.1" oninput="updatePartnerPctSum()" class="partner-pct w-full bg-transparent text-dolphin-yellow font-bold text-sm text-right focus:outline-none">
+                    <span class="text-zinc-500 text-xs ml-1">%</span>
+                </div>
+                <button type="button" onclick="removePartnerRow(this)" class="p-2 text-rose-400 hover:bg-rose-500/10 rounded-lg">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            `;
+            container.appendChild(div);
+            updatePartnerPctSum();
+            lucide.createIcons();
+        };
+
+        window.removePartnerRow = (btn) => {
+            btn.closest('.partner-row').remove();
+            updatePartnerPctSum();
+        };
+
+        window.updatePartnerPctSum = () => {
+            let sum = 0;
+            document.querySelectorAll('.partner-pct').forEach(inp => {
+                sum += parseFloat(inp.value) || 0;
+            });
+            const el = document.getElementById('partners-total-pct');
+            el.textContent = `${sum.toFixed(1).replace('.0', '')}%`;
+            el.className = Math.abs(sum - 100) < 0.01 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold';
+        };
+
+        window.saveSociosConfig = async () => {
+            if (!currentUser) return;
+            const partners = [];
+            let sum = 0;
+            document.querySelectorAll('.partner-row').forEach(row => {
+                const name = row.querySelector('.partner-name').value.trim() || 'Sócio';
+                const pct = parseFloat(row.querySelector('.partner-pct').value) || 0;
+                sum += pct;
+                partners.push({ name, percentage: pct });
+            });
+
+            if (Math.abs(sum - 100) > 0.1) {
+                await window.showModal("Percentual Inválido", `A soma das cotas dos sócios deve ser exatamente 100%. Atualmente está em ${sum}%.`);
+                return;
+            }
+
+            gymSettings.gymName = document.getElementById('conf-gym-name').value.trim() || 'DolphinFit Academia';
+            gymSettings.cnpj = document.getElementById('conf-gym-cnpj').value.trim();
+            gymSettings.partners = partners;
+
+            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'dolphinfit_config'), gymSettings);
+            await window.showModal("Salvo com Sucesso", "Os dados da academia e do quadro societário foram atualizados.");
+        };
+
+        // ==========================================
+        // GRÁFICOS D3.JS (VISUALIZAÇÃO ANALÍTICA)
+        // ==========================================
+        const drawD3Chart = (containerId, dataItems) => {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            const width = container.clientWidth || 500;
+            const height = container.clientHeight || 220;
+            const margin = { top: 20, right: 20, bottom: 35, left: 65 };
+            const innerW = width - margin.left - margin.right;
+            const innerH = height - margin.top - margin.bottom;
+
+            if (innerW <= 0 || innerH <= 0) return;
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('width', '100%')
+                .attr('height', height)
+                .attr('viewBox', `0 0 ${width} ${height}`);
+
+            const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+            const x = d3.scaleBand()
+                .domain(dataItems.map(d => d.label))
+                .range([0, innerW])
+                .padding(0.35);
+
+            const maxVal = d3.max(dataItems, d => d.value) || 100;
+            const y = d3.scaleLinear()
+                .domain([0, maxVal * 1.15])
+                .range([innerH, 0]);
+
+            // Eixo X
+            g.append('g')
+                .attr('transform', `translate(0,${innerH})`)
+                .call(d3.axisBottom(x))
+                .selectAll('text')
+                .attr('fill', '#a1a1aa')
+                .style('font-size', '11px')
+                .style('font-weight', '600');
+
+            // Eixo Y
+            g.append('g')
+                .call(d3.axisLeft(y).ticks(4).tickFormat(d => `R$${d}`))
+                .selectAll('text')
+                .attr('fill', '#71717a')
+                .style('font-size', '10px');
+
+            g.selectAll('.domain, .tick line').attr('stroke', '#27272a');
+
+            // Barras
+            g.selectAll('.bar')
+                .data(dataItems)
+                .enter()
+                .append('rect')
+                .attr('x', d => x(d.label))
+                .attr('y', d => y(Math.max(0, d.value)))
+                .attr('width', x.bandwidth())
+                .attr('height', d => innerH - y(Math.max(0, d.value)))
+                .attr('rx', 6)
+                .attr('fill', d => d.color);
+
+            // Rótulos de valor acima das barras
+            g.selectAll('.label')
+                .data(dataItems)
+                .enter()
+                .append('text')
+                .attr('x', d => x(d.label) + x.bandwidth() / 2)
+                .attr('y', d => y(Math.max(0, d.value)) - 6)
+                .attr('text-anchor', 'middle')
+                .attr('fill', '#ffffff')
+                .style('font-size', '10px')
+                .style('font-weight', '700')
+                .text(d => d.value > 0 ? formatBRL(d.value) : '');
+        };
+
+        // ==========================================
+        // CÁLCULOS AUTOMÁTICOS E RENDERIZAÇÃO GERAL
+        // ==========================================
+        const renderAll = () => {
+            // Filtrar registros pelo período (Mensal ou Diário)
+            const filtered = allRecords.filter(r => {
+                if (!r.date) return false;
+                if (filterMode === 'mensal') return r.date.startsWith(selectedMonth);
+                return r.date === selectedDay;
+            });
+
+            // Acumuladores por categoria de receita
+            let totMensalidade = 0, qtdMensalidade = 0;
+            let totDiaria = 0, qtdDiaria = 0;
+            let totPacote = 0, qtdPacote = 0;
+            let totConsultoria = 0, qtdConsultoria = 0;
+
+            // Acumuladores de Produtos
+            let totProdVenda = 0, totProdCusto = 0, qtdProdutos = 0;
+
+            // Acumuladores de Despesas
+            let totDespesas = 0;
+            const despesasPorCat = {};
+
+            const rowsReceitas = [];
+            const rowsProdutos = [];
+            const rowsDespesas = [];
+            const rowsRecent = [];
+
+            filtered.forEach((item, index) => {
+                if (item.kind === 'income') {
+                    const val = Number(item.amount) || 0;
+                    if (item.category === 'Mensalidade') { totMensalidade += val; qtdMensalidade++; }
+                    else if (item.category === 'Diária') { totDiaria += val; qtdDiaria++; }
+                    else if (item.category === 'Pacote') { totPacote += val; qtdPacote++; }
+                    else if (item.category === 'Consultoria') { totConsultoria += val; qtdConsultoria++; }
+
+                    rowsReceitas.push(`
+                        <tr>
+                            <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
+                            <td class="px-6 py-3.5 font-bold text-white">${item.student}</td>
+                            <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-dolphin-yellow/10 text-dolphin-yellow">${item.category}</span></td>
+                            <td class="px-6 py-3.5 text-zinc-300">${item.detail || '-'}</td>
+                            <td class="px-6 py-3.5 text-right font-black text-emerald-400">${formatBRL(val)}</td>
+                            <td class="px-6 py-3.5 text-center">
+                                <button onclick="deleteRecord('${item.id}')" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </td>
+                        </tr>
+                    `);
+                } 
+                else if (item.kind === 'product') {
+                    const venda = Number(item.amount) || 0;
+                    const custo = Number(item.cost) || 0;
+                    const lucro = venda - custo;
+                    totProdVenda += venda;
+                    totProdCusto += custo;
+                    qtdProdutos += (Number(item.quantity) || 1);
+
+                    rowsProdutos.push(`
+                        <tr>
+                            <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
+                            <td class="px-6 py-3.5 font-bold text-white">${item.productName}</td>
+                            <td class="px-6 py-3.5 text-center text-zinc-300">${item.quantity || 1}</td>
+                            <td class="px-6 py-3.5 text-right text-rose-400">${formatBRL(custo)}</td>
+                            <td class="px-6 py-3.5 text-right font-bold text-white">${formatBRL(venda)}</td>
+                            <td class="px-6 py-3.5 text-right font-black text-emerald-400">${formatBRL(lucro)}</td>
+                            <td class="px-6 py-3.5 text-center">
+                                <button onclick="deleteRecord('${item.id}')" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </td>
+                        </tr>
+                    `);
+                } 
+                else if (item.kind === 'expense') {
+                    const val = Number(item.amount) || 0;
+                    totDespesas += val;
+                    if (!despesasPorCat[item.category]) despesasPorCat[item.category] = { total: 0, count: 0 };
+                    despesasPorCat[item.category].total += val;
+                    despesasPorCat[item.category].count++;
+
+                    rowsDespesas.push(`
+                        <tr>
+                            <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
+                            <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-400">${item.category}</span></td>
+                            <td class="px-6 py-3.5 font-medium text-white">${item.description}</td>
+                            <td class="px-6 py-3.5 text-right font-black text-rose-400">${formatBRL(val)}</td>
+                            <td class="px-6 py-3.5 text-center">
+                                <button onclick="deleteRecord('${item.id}')" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-rose-500/10" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </td>
+                        </tr>
+                    `);
+                }
+
+                // Últimas 7 transações para o Dashboard
+                if (index < 7) {
+                    const isExp = item.kind === 'expense';
+                    const title = item.kind === 'income' ? item.student : item.kind === 'product' ? item.productName : item.description;
+                    const badge = item.kind === 'income' ? item.category : item.kind === 'product' ? 'Produto' : item.category;
+                    rowsRecent.push(`
+                        <tr>
+                            <td class="px-4 py-3 text-zinc-400 text-xs">${formatDateBR(item.date)}</td>
+                            <td class="px-4 py-3 text-xs font-bold text-dolphin-yellow">${badge}</td>
+                            <td class="px-4 py-3 font-medium text-white">${title}</td>
+                            <td class="px-4 py-3 text-right font-bold ${isExp ? 'text-rose-400' : 'text-emerald-400'}">${isExp ? '-' : '+'} ${formatBRL(item.amount)}</td>
+                        </tr>
+                    `);
+                }
+            });
+
+            // Cálculos Consolidados
+            const totalPlanos = totMensalidade + totDiaria + totPacote + totConsultoria;
+            const faturamentoBruto = totalPlanos + totProdVenda;
+            const gastosTotais = totDespesas + totProdCusto;
+            const lucroLiquido = faturamentoBruto - gastosTotais;
+            const margem = faturamentoBruto > 0 ? ((lucroLiquido / faturamentoBruto) * 100) : 0;
+
+            // Atualizar KPIs Dashboard
+            document.getElementById('kpi-faturamento-total').textContent = formatBRL(faturamentoBruto);
+            document.getElementById('kpi-gastos-totais').textContent = formatBRL(gastosTotais);
+            document.getElementById('kpi-gastos-detalhe').textContent = `Fixas: ${formatBRL(totDespesas)} | Custo Prod: ${formatBRL(totProdCusto)}`;
+            
+            const lucroEl = document.getElementById('kpi-lucro-liquido');
+            lucroEl.textContent = formatBRL(lucroLiquido);
+            lucroEl.className = `text-2xl md:text-3xl font-black ${lucroLiquido >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('kpi-margem').textContent = `Margem Líquida: ${margem.toFixed(1)}%`;
+
+            // Pró-labore 50% (ou conforme cota do primeiro sócio)
+            const firstPartnerPct = (gymSettings.partners && gymSettings.partners[0]) ? gymSettings.partners[0].percentage : 50;
+            const proLaborePrincipal = lucroLiquido > 0 ? (lucroLiquido * (firstPartnerPct / 100)) : 0;
+            document.getElementById('kpi-prolabore-unit').textContent = formatBRL(proLaborePrincipal);
+
+            // Categorias no Dashboard
+            document.getElementById('cat-mensalidade').textContent = formatBRL(totMensalidade);
+            document.getElementById('cat-diaria').textContent = formatBRL(totDiaria);
+            document.getElementById('cat-pacote').textContent = formatBRL(totPacote);
+            document.getElementById('cat-consultoria').textContent = formatBRL(totConsultoria);
+            document.getElementById('cat-produtos').textContent = formatBRL(totProdVenda);
+
+            // Cards de Sócios (Dashboard e Aba Sócios)
+            const dashSociosList = document.getElementById('dash-socios-list');
+            const socCardsPreview = document.getElementById('soc-cards-preview');
+            const relTabelaSocios = document.getElementById('rel-tabela-socios');
+
+            dashSociosList.innerHTML = '';
+            socCardsPreview.innerHTML = '';
+            relTabelaSocios.innerHTML = '';
+
+            (gymSettings.partners || []).forEach(p => {
+                const share = lucroLiquido > 0 ? (lucroLiquido * (p.percentage / 100)) : 0;
+                dashSociosList.innerHTML += `
+                    <div class="bg-dolphin-black p-3.5 rounded-xl border border-dolphin-border flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-bold text-white">${p.name}</p>
+                            <p class="text-xs text-dolphin-yellow font-semibold">Cota: ${p.percentage}%</p>
+                        </div>
+                        <span class="text-lg font-black text-emerald-400">${formatBRL(share)}</span>
+                    </div>
+                `;
+                socCardsPreview.innerHTML += `
+                    <div class="bg-dolphin-black p-4 rounded-xl border border-dolphin-yellow/30 flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-white">${p.name}</p>
+                            <span class="text-xs text-zinc-400">Participação de ${p.percentage}%</span>
+                        </div>
+                        <span class="text-xl font-black text-dolphin-yellow">${formatBRL(share)}</span>
+                    </div>
+                `;
+                relTabelaSocios.innerHTML += `
+                    <tr>
+                        <td class="px-4 py-2.5 border border-dolphin-border font-bold text-white">${p.name}</td>
+                        <td class="px-4 py-2.5 border border-dolphin-border text-center text-zinc-300">${p.percentage}%</td>
+                        <td class="px-4 py-2.5 border border-dolphin-border text-right font-black text-dolphin-yellow">${formatBRL(share)}</td>
+                    </tr>
+                `;
+            });
+
+            // Simulação na aba Sócios
+            document.getElementById('soc-sim-bruto').textContent = formatBRL(faturamentoBruto);
+            document.getElementById('soc-sim-custos').textContent = formatBRL(gastosTotais);
+            document.getElementById('soc-sim-liquido').textContent = formatBRL(lucroLiquido);
+
+            // Tabelas das Abas
+            document.getElementById('dash-recent-table').innerHTML = rowsRecent.join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Nenhuma movimentação neste período.</td></tr>';
+            document.getElementById('tabela-receitas').innerHTML = rowsReceitas.join('') || '<tr><td colspan="6" class="px-6 py-6 text-center text-zinc-500">Nenhum pagamento lançado neste período.</td></tr>';
+            document.getElementById('tabela-produtos').innerHTML = rowsProdutos.join('') || '<tr><td colspan="7" class="px-6 py-6 text-center text-zinc-500">Nenhuma venda de produto neste período.</td></tr>';
+            document.getElementById('tabela-despesas').innerHTML = rowsDespesas.join('') || '<tr><td colspan="5" class="px-6 py-6 text-center text-zinc-500">Nenhuma despesa registrada neste período.</td></tr>';
+
+            // Badges e Resumo Produtos
+            document.getElementById('badge-total-receitas').textContent = formatBRL(totalPlanos);
+            document.getElementById('badge-total-despesas').textContent = formatBRL(totDespesas);
+            document.getElementById('prod-resumo-venda').textContent = formatBRL(totProdVenda);
+            document.getElementById('prod-resumo-custo').textContent = formatBRL(totProdCusto);
+            document.getElementById('prod-resumo-lucro').textContent = formatBRL(totProdVenda - totProdCusto);
+
+            // ==========================================
+            // PREENCHER RELATÓRIO A4 (DIÁRIO OU MENSAL)
+            // ==========================================
+            document.getElementById('rel-header-gym').textContent = gymSettings.gymName || 'DOLPHINFIT ACADEMIA';
+            document.getElementById('rel-header-cnpj').textContent = gymSettings.cnpj ? `CNPJ: ${gymSettings.cnpj}` : 'Sistema de Gerenciamento Financeiro';
+            
+            if (filterMode === 'mensal') {
+                document.getElementById('rel-badge-tipo').textContent = 'FECHAMENTO MENSAL';
+                const [y, m] = selectedMonth.split('-');
+                document.getElementById('rel-periodo-label').textContent = `Mês de Referência: ${m}/${y}`;
+            } else {
+                document.getElementById('rel-badge-tipo').textContent = 'FECHAMENTO DIÁRIO';
+                document.getElementById('rel-periodo-label').textContent = `Data: ${formatDateBR(selectedDay)}`;
+            }
+
+            // Tabela 1 Relatório: Receitas por categoria
+            document.getElementById('rel-tabela-receitas').innerHTML = `
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white">Mensalidades</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${qtdMensalidade}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white">${formatBRL(totMensalidade)}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white">Diárias Avulsas</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${qtdDiaria}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white">${formatBRL(totDiaria)}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white">Pacotes (Trimestral / Semestral / Anual)</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${qtdPacote}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white">${formatBRL(totPacote)}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white">Protocolos de Consultoria</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${qtdConsultoria}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white">${formatBRL(totConsultoria)}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white">Loja & Venda de Produtos (Bruto)</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${qtdProdutos}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right font-semibold text-white">${formatBRL(totProdVenda)}</td>
+                </tr>
+            `;
+
+            // Tabela 2 Relatório: Despesas por categoria
+            let despRowsRel = '';
+            for (const [cat, info] of Object.entries(despesasPorCat)) {
+                despRowsRel += `
+                    <tr>
+                        <td class="px-4 py-2 border border-dolphin-border text-white">${cat}</td>
+                        <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${info.count}</td>
+                        <td class="px-4 py-2 border border-dolphin-border text-right text-rose-400 font-semibold">${formatBRL(info.total)}</td>
+                    </tr>
+                `;
+            }
+            document.getElementById('rel-tabela-despesas').innerHTML = despRowsRel || `
+                <tr><td colspan="3" class="px-4 py-3 border border-dolphin-border text-center text-zinc-500">Nenhuma despesa operacional registrada neste período.</td></tr>
+            `;
+
+            // DRE Relatório
+            document.getElementById('rel-dre-planos').textContent = formatBRL(totalPlanos);
+            document.getElementById('rel-dre-prod-bruto').textContent = formatBRL(totProdVenda);
+            document.getElementById('rel-dre-bruto-total').textContent = formatBRL(faturamentoBruto);
+            document.getElementById('rel-dre-cmv').textContent = formatBRL(totProdCusto);
+            document.getElementById('rel-dre-despesas').textContent = formatBRL(totDespesas);
+            document.getElementById('rel-dre-liquido').textContent = formatBRL(lucroLiquido);
+            document.getElementById('rel-gerado-em').textContent = `Emitido em ${new Date().toLocaleString('pt-BR')}`;
+
+            // Renderizar Gráficos D3.js
+            drawD3Chart('d3-dashboard-chart', [
+                { label: 'Mensalidades', value: totMensalidade, color: '#facc15' },
+                { label: 'Diárias', value: totDiaria, color: '#eab308' },
+                { label: 'Pacotes', value: totPacote, color: '#fde047' },
+                { label: 'Consultoria', value: totConsultoria, color: '#38bdf8' },
+                { label: 'Produtos', value: totProdVenda, color: '#34d399' }
+            ]);
+
+            drawD3Chart('d3-report-chart', [
+                { label: 'Fat. Bruto', value: faturamentoBruto, color: '#facc15' },
+                { label: 'Despesas + CMV', value: gastosTotais, color: '#fb7185' },
+                { label: 'Lucro Líquido', value: Math.max(0, lucroLiquido), color: '#34d399' }
+            ]);
+
+            lucide.createIcons();
+        };
+
+        // Redimensionar gráficos D3 responsivamente
+        window.addEventListener('resize', () => {
+            if (currentUser) renderAll();
+        });
+
+        // Inicializar
+        initAuthentication();
         navigate('dashboard');
     </script>
 </body>
