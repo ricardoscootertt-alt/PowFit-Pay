@@ -387,6 +387,33 @@
                         </div>
 
                         <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Forma de Pagamento</label>
+                            <select id="rec-pagamento" onchange="toggleParcelas('rec')" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="Pix">Pix</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Cartão">Cartão</option>
+                            </select>
+                        </div>
+
+                        <div id="wrap-rec-parcelas" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Parcelas (Cartão)</label>
+                            <select id="rec-parcelas" class="w-full bg-dolphin-black border border-dolphin-yellow/50 text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="1">1x (À vista)</option>
+                                <option value="2">2x</option>
+                                <option value="3">3x</option>
+                                <option value="4">4x</option>
+                                <option value="5">5x</option>
+                                <option value="6">6x</option>
+                                <option value="7">7x</option>
+                                <option value="8">8x</option>
+                                <option value="9">9x</option>
+                                <option value="10">10x</option>
+                                <option value="11">11x</option>
+                                <option value="12">12x</option>
+                            </select>
+                        </div>
+
+                        <div>
                             <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data Pagamento</label>
                             <input type="date" id="rec-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
@@ -417,6 +444,7 @@
                                     <th class="px-6 py-3.5">Data</th>
                                     <th class="px-6 py-3.5">Aluno</th>
                                     <th class="px-6 py-3.5">Modalidade</th>
+                                    <th class="px-6 py-3.5">Pagamento</th>
                                     <th class="px-6 py-3.5">Detalhe / Pacote</th>
                                     <th class="px-6 py-3.5 text-right">Valor</th>
                                     <th class="px-6 py-3.5 text-center">Ações</th>
@@ -458,6 +486,33 @@
                         </div>
 
                         <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Forma de Pagamento</label>
+                            <select id="prod-pagamento" onchange="toggleParcelas('prod')" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="Pix">Pix</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Cartão">Cartão</option>
+                            </select>
+                        </div>
+
+                        <div id="wrap-prod-parcelas" class="hidden">
+                            <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Parcelas (Cartão)</label>
+                            <select id="prod-parcelas" class="w-full bg-dolphin-black border border-dolphin-yellow/50 text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                                <option value="1">1x (À vista)</option>
+                                <option value="2">2x</option>
+                                <option value="3">3x</option>
+                                <option value="4">4x</option>
+                                <option value="5">5x</option>
+                                <option value="6">6x</option>
+                                <option value="7">7x</option>
+                                <option value="8">8x</option>
+                                <option value="9">9x</option>
+                                <option value="10">10x</option>
+                                <option value="11">11x</option>
+                                <option value="12">12x</option>
+                            </select>
+                        </div>
+
+                        <div>
                             <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data</label>
                             <input type="date" id="prod-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
@@ -494,6 +549,7 @@
                                 <tr>
                                     <th class="px-6 py-3.5">Data</th>
                                     <th class="px-6 py-3.5">Produto</th>
+                                    <th class="px-6 py-3.5">Pagamento</th>
                                     <th class="px-6 py-3.5 text-center">Qtd</th>
                                     <th class="px-6 py-3.5 text-right">Custo</th>
                                     <th class="px-6 py-3.5 text-right">Venda</th>
@@ -697,6 +753,19 @@
                         <tbody id="rel-tabela-despesas"></tbody>
                     </table>
 
+                    <!-- Bloco 2.5: Resumo por Forma de Pagamento -->
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">3. Entradas por Forma de Pagamento</h4>
+                    <table class="w-full text-sm text-left mb-6 border border-dolphin-border border-collapse">
+                        <thead>
+                            <tr>
+                                <th class="px-4 py-2.5 border border-dolphin-border">Meio de Pagamento</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-center w-28">Qtd. Vendas</th>
+                                <th class="px-4 py-2.5 border border-dolphin-border text-right w-40">Total Recebido (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rel-tabela-pagamentos"></tbody>
+                    </table>
+
                     <!-- Gráfico D3 no Relatório -->
                     <div class="mb-6 bg-dolphin-black p-4 rounded-xl border border-dolphin-border">
                         <h4 class="text-xs font-black uppercase tracking-wider text-zinc-400 mb-2">Análise Visual D3 (Receitas x Custos x Lucro)</h4>
@@ -704,7 +773,7 @@
                     </div>
 
                     <!-- Bloco 3: DRE & Apuração de Lucro -->
-                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">3. Resumo Financeiro & Lucro Líquido</h4>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">4. Resumo Financeiro & Lucro Líquido</h4>
                     <table class="w-full text-sm text-left mb-6 border border-dolphin-border border-collapse">
                         <tbody>
                             <tr>
@@ -735,7 +804,7 @@
                     </table>
 
                     <!-- Bloco 4: Divisão Final de Pró-Labore -->
-                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">4. Divisão Final de Pró-Labore (Quadro Societário)</h4>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-dolphin-yellow mb-2">5. Divisão Final de Pró-Labore (Quadro Societário)</h4>
                     <table class="w-full text-sm text-left border border-dolphin-border border-collapse">
                         <thead>
                             <tr>
@@ -947,17 +1016,26 @@
             }
         };
 
-        // ==========================================
-        // AUTENTICAÇÃO GOOGLE & FIREBASE
-        // ==========================================
-        const initAuthentication = async () => {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                }
-            } catch (err) {
-                console.error("Erro token inicial:", err);
+        window.toggleParcelas = (prefix) => {
+            const method = document.getElementById(`${prefix}-pagamento`).value;
+            const wrap = document.getElementById(`wrap-${prefix}-parcelas`);
+            if (method === 'Cartão') {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
             }
+        };
+
+        const formatPaymentBadge = (item) => {
+            const method = item.paymentMethod || 'Pix';
+            if (method === 'Cartão') {
+                const inst = item.installments || 1;
+                return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">Cartão (${inst}x)</span>`;
+            }
+            if (method === 'Dinheiro') {
+                return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Dinheiro</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">Pix</span>`;
         };
 
         document.getElementById('btn-google-login').addEventListener('click', async () => {
@@ -1052,11 +1130,16 @@
             e.preventDefault();
             if (!currentUser) return;
 
+            const payMethod = document.getElementById('rec-pagamento').value;
+            const installments = payMethod === 'Cartão' ? (parseInt(document.getElementById('rec-parcelas').value) || 1) : 1;
+
             const record = {
                 kind: 'income',
                 student: document.getElementById('rec-aluno').value.trim(),
                 category: document.getElementById('rec-categoria').value,
                 detail: document.getElementById('rec-detalhe').value.trim() || document.getElementById('rec-categoria').value,
+                paymentMethod: payMethod,
+                installments: installments,
                 date: document.getElementById('rec-data').value,
                 amount: parseFloat(document.getElementById('rec-valor').value),
                 createdAt: Date.now()
@@ -1066,6 +1149,7 @@
                 await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'records'), record);
                 e.target.reset();
                 document.getElementById('rec-data').value = todayStr;
+                toggleParcelas('rec');
             } catch (err) {
                 console.error(err);
                 await window.showModal("Erro", "Não foi possível salvar o lançamento.");
@@ -1078,6 +1162,8 @@
 
             const cost = parseFloat(document.getElementById('prod-custo').value) || 0;
             const sale = parseFloat(document.getElementById('prod-venda').value) || 0;
+            const payMethod = document.getElementById('prod-pagamento').value;
+            const installments = payMethod === 'Cartão' ? (parseInt(document.getElementById('prod-parcelas').value) || 1) : 1;
 
             const record = {
                 kind: 'product',
@@ -1086,6 +1172,8 @@
                 cost: cost,
                 amount: sale,
                 profit: sale - cost,
+                paymentMethod: payMethod,
+                installments: installments,
                 date: document.getElementById('prod-data').value,
                 createdAt: Date.now()
             };
@@ -1095,6 +1183,7 @@
                 e.target.reset();
                 document.getElementById('prod-qtd').value = 1;
                 document.getElementById('prod-data').value = todayStr;
+                toggleParcelas('prod');
             } catch (err) {
                 console.error(err);
                 await window.showModal("Erro", "Não foi possível salvar a venda do produto.");
@@ -1322,6 +1411,13 @@
             let totDespesas = 0;
             const despesasPorCat = {};
 
+            // Acumuladores por Forma de Pagamento
+            const pagamentosStats = {
+                'Pix': { total: 0, count: 0 },
+                'Dinheiro': { total: 0, count: 0 },
+                'Cartão': { total: 0, count: 0 }
+            };
+
             const rowsReceitas = [];
             const rowsProdutos = [];
             const rowsDespesas = [];
@@ -1335,11 +1431,17 @@
                     else if (item.category === 'Pacote') { totPacote += val; qtdPacote++; }
                     else if (item.category === 'Consultoria') { totConsultoria += val; qtdConsultoria++; }
 
+                    const pm = item.paymentMethod || 'Pix';
+                    if (!pagamentosStats[pm]) pagamentosStats[pm] = { total: 0, count: 0 };
+                    pagamentosStats[pm].total += val;
+                    pagamentosStats[pm].count++;
+
                     rowsReceitas.push(`
                         <tr>
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
                             <td class="px-6 py-3.5 font-bold text-white">${item.student}</td>
                             <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-dolphin-yellow/10 text-dolphin-yellow">${item.category}</span></td>
+                            <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-zinc-300">${item.detail || '-'}</td>
                             <td class="px-6 py-3.5 text-right font-black text-emerald-400">${formatBRL(val)}</td>
                             <td class="px-6 py-3.5 text-center">
@@ -1356,10 +1458,16 @@
                     totProdCusto += custo;
                     qtdProdutos += (Number(item.quantity) || 1);
 
+                    const pm = item.paymentMethod || 'Pix';
+                    if (!pagamentosStats[pm]) pagamentosStats[pm] = { total: 0, count: 0 };
+                    pagamentosStats[pm].total += venda;
+                    pagamentosStats[pm].count++;
+
                     rowsProdutos.push(`
                         <tr>
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
                             <td class="px-6 py-3.5 font-bold text-white">${item.productName}</td>
+                            <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-center text-zinc-300">${item.quantity || 1}</td>
                             <td class="px-6 py-3.5 text-right text-rose-400">${formatBRL(custo)}</td>
                             <td class="px-6 py-3.5 text-right font-bold text-white">${formatBRL(venda)}</td>
@@ -1480,8 +1588,8 @@
 
             // Tabelas das Abas
             document.getElementById('dash-recent-table').innerHTML = rowsRecent.join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Nenhuma movimentação neste período.</td></tr>';
-            document.getElementById('tabela-receitas').innerHTML = rowsReceitas.join('') || '<tr><td colspan="6" class="px-6 py-6 text-center text-zinc-500">Nenhum pagamento lançado neste período.</td></tr>';
-            document.getElementById('tabela-produtos').innerHTML = rowsProdutos.join('') || '<tr><td colspan="7" class="px-6 py-6 text-center text-zinc-500">Nenhuma venda de produto neste período.</td></tr>';
+            document.getElementById('tabela-receitas').innerHTML = rowsReceitas.join('') || '<tr><td colspan="7" class="px-6 py-6 text-center text-zinc-500">Nenhum pagamento lançado neste período.</td></tr>';
+            document.getElementById('tabela-produtos').innerHTML = rowsProdutos.join('') || '<tr><td colspan="8" class="px-6 py-6 text-center text-zinc-500">Nenhuma venda de produto neste período.</td></tr>';
             document.getElementById('tabela-despesas').innerHTML = rowsDespesas.join('') || '<tr><td colspan="5" class="px-6 py-6 text-center text-zinc-500">Nenhuma despesa registrada neste período.</td></tr>';
 
             // Badges e Resumo Produtos
@@ -1550,14 +1658,14 @@
                 <tr><td colspan="3" class="px-4 py-3 border border-dolphin-border text-center text-zinc-500">Nenhuma despesa operacional registrada neste período.</td></tr>
             `;
 
-            // DRE Relatório
-            document.getElementById('rel-dre-planos').textContent = formatBRL(totalPlanos);
-            document.getElementById('rel-dre-prod-bruto').textContent = formatBRL(totProdVenda);
-            document.getElementById('rel-dre-bruto-total').textContent = formatBRL(faturamentoBruto);
-            document.getElementById('rel-dre-cmv').textContent = formatBRL(totProdCusto);
-            document.getElementById('rel-dre-despesas').textContent = formatBRL(totDespesas);
-            document.getElementById('rel-dre-liquido').textContent = formatBRL(lucroLiquido);
-            document.getElementById('rel-gerado-em').textContent = `Emitido em ${new Date().toLocaleString('pt-BR')}`;
+            // Tabela 2.5 Relatório: Formas de Pagamento
+            document.getElementById('rel-tabela-pagamentos').innerHTML = Object.entries(pagamentosStats).map(([metodo, info]) => `
+                <tr>
+                    <td class="px-4 py-2 border border-dolphin-border text-white font-medium">${metodo}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-center text-zinc-300">${info.count}</td>
+                    <td class="px-4 py-2 border border-dolphin-border text-right text-dolphin-yellow font-semibold">${formatBRL(info.total)}</td>
+                </tr>
+            `).join('');
 
             // Renderizar Gráficos D3.js
             drawD3Chart('d3-dashboard-chart', [
