@@ -494,6 +494,9 @@
                                 <option value="Pix">Pix</option>
                                 <option value="Dinheiro">Dinheiro</option>
                                 <option value="Cartão">Cartão</option>
+                                <option value="Pix/Dinheiro">Pix/Dinheiro</option>
+                                <option value="Pix/Cartão">Pix/Cartão</option>
+                                <option value="Dinheiro/Cartão">Dinheiro/Cartão</option>
                             </select>
                         </div>
 
