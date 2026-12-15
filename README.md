@@ -255,6 +255,11 @@
                         <input type="number" id="stf-valor" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                     </div>
 
+                    <div id="wrap-stf-pagamento-desc" class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Descrição da Forma de Pagamento</label>
+                        <input type="text" id="stf-pagamento-desc" placeholder="Ex: R$ 50 no Pix + R$ 50 em Dinheiro / ou detalhes do cartão..." class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                    </div>
+
                     <div id="wrap-stf-parcelas" class="hidden md:col-span-2">
                         <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Parcelas no Cartão</label>
                         <select id="stf-parcelas" class="w-full md:w-48 bg-dolphin-black border border-dolphin-yellow/50 text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
@@ -289,7 +294,7 @@
                                 <th class="px-4 py-3">Data</th>
                                 <th class="px-4 py-3">Referência</th>
                                 <th class="px-4 py-3">Item / Plano</th>
-                                <th class="px-4 py-3">Pagamento</th>
+                                <th class="px-4 py-3">Pagamento & Descrição</th>
                                 <th class="px-4 py-3 text-right">Valor</th>
                             </tr>
                         </thead>
@@ -551,6 +556,16 @@
                             </select>
                         </div>
 
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Valor Pago (R$)</label>
+                            <input type="number" id="rec-valor" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
+                        <div class="lg:col-span-4">
+                            <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Descrição da Forma de Pagamento</label>
+                            <input type="text" id="rec-pagamento-desc" placeholder="Ex: R$ 60 no Pix + R$ 40 em Dinheiro..." class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
+                        </div>
+
                         <div id="wrap-rec-parcelas" class="hidden">
                             <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Parcelas (Cartão)</label>
                             <select id="rec-parcelas" class="w-full bg-dolphin-black border border-dolphin-yellow/50 text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
@@ -565,11 +580,6 @@
                         <div>
                             <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data Pagamento</label>
                             <input type="date" id="rec-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Valor Pago (R$)</label>
-                            <input type="number" id="rec-valor" step="0.01" min="0.01" required placeholder="0,00" class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                         </div>
 
                         <div class="lg:col-span-6 flex justify-end mt-2">
@@ -592,7 +602,7 @@
                                     <th class="px-6 py-3.5">Data</th>
                                     <th class="px-6 py-3.5">Aluno</th>
                                     <th class="px-6 py-3.5">Modalidade</th>
-                                    <th class="px-6 py-3.5">Pagamento</th>
+                                    <th class="px-6 py-3.5">Pagamento & Descrição</th>
                                     <th class="px-6 py-3.5">Detalhe / Pacote</th>
                                     <th class="px-6 py-3.5 text-right">Valor</th>
                                     <th class="px-6 py-3.5 text-center">Ações</th>
@@ -1173,13 +1183,14 @@
                 const isProd = item.kind === 'product';
                 const ref = isProd ? `Produto (${item.quantity || 1}x)` : (item.student || '-');
                 const desc = isProd ? (item.productName || '-') : `${item.category || ''} (${item.detail || ''})`;
-                const payTxt = `${item.paymentMethod || 'Pix'}${item.paymentMethod === 'Cartão' ? ` (${item.installments || 1}x)` : ''}`;
+                const payBase = `${item.paymentMethod || 'Pix'}${item.paymentMethod === 'Cartão' ? ` (${item.installments || 1}x)` : ''}`;
+                const payDesc = item.paymentDescription ? `<div class="text-xs text-zinc-300 mt-0.5">${item.paymentDescription}</div>` : '';
                 return `
                     <tr>
                         <td class="px-4 py-3 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
                         <td class="px-4 py-3 font-bold text-white">${ref}</td>
                         <td class="px-4 py-3 text-zinc-300">${desc}</td>
-                        <td class="px-4 py-3 text-dolphin-yellow font-semibold">${payTxt}</td>
+                        <td class="px-4 py-3 text-dolphin-yellow font-semibold">${payBase}${payDesc}</td>
                         <td class="px-4 py-3 text-right font-black text-emerald-400">${formatBRL(item.amount)}</td>
                     </tr>
                 `;
@@ -1200,7 +1211,6 @@
                 });
                 currentDocs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-                // Verifica se algum item que estava na sessão do funcionário foi apagado pelo ADM
                 const removedCount = [...staffSessionRecordIds].filter(id => !currentIds.has(id)).length;
                 if (removedCount > 0) {
                     [...staffSessionRecordIds].forEach(id => {
@@ -1271,6 +1281,7 @@
             const tipo = document.getElementById('stf-tipo').value;
             const date = document.getElementById('stf-data').value;
             const payMethod = document.getElementById('stf-pagamento').value;
+            const payDesc = document.getElementById('stf-pagamento-desc').value.trim();
             const installments = payMethod === 'Cartão' ? (parseInt(document.getElementById('stf-parcelas').value) || 1) : 1;
             const amount = parseFloat(document.getElementById('stf-valor').value);
 
@@ -1292,6 +1303,7 @@
                         category: modalidade,
                         detail: periodo,
                         paymentMethod: payMethod,
+                        paymentDescription: payDesc,
                         installments: installments,
                         date: date,
                         amount: amount,
@@ -1314,6 +1326,7 @@
                         amount: amount,
                         profit: amount,
                         paymentMethod: payMethod,
+                        paymentDescription: payDesc,
                         installments: installments,
                         date: date,
                         launchedByStaff: activeStaffSession.username,
@@ -1440,17 +1453,22 @@
 
         const formatPaymentBadge = (item) => {
             const method = item.paymentMethod || 'Pix';
+            let badge = '';
             if (method === 'Cartão') {
                 const inst = item.installments || 1;
-                return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">Cartão (${inst}x)</span>`;
+                badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">Cartão (${inst}x)</span>`;
+            } else if (method === 'Dinheiro') {
+                badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Dinheiro</span>`;
+            } else if (method.includes('/')) {
+                badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-dolphin-yellow/15 text-dolphin-yellow border border-dolphin-yellow/30">${method}</span>`;
+            } else {
+                badge = `<span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">Pix</span>`;
             }
-            if (method === 'Dinheiro') {
-                return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Dinheiro</span>`;
+
+            if (item.paymentDescription) {
+                return `<div>${badge}<div class="text-xs text-zinc-300 mt-1">${item.paymentDescription}</div></div>`;
             }
-            if (method.includes('/')) {
-                return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-dolphin-yellow/15 text-dolphin-yellow border border-dolphin-yellow/30">${method}</span>`;
-            }
-            return `<span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">Pix</span>`;
+            return badge;
         };
 
         // ==========================================
@@ -1633,6 +1651,7 @@
             if (!currentUser) return;
 
             const payMethod = document.getElementById('rec-pagamento').value;
+            const payDesc = document.getElementById('rec-pagamento-desc').value.trim();
             const installments = payMethod === 'Cartão' ? (parseInt(document.getElementById('rec-parcelas').value) || 1) : 1;
 
             const record = {
@@ -1641,6 +1660,7 @@
                 category: document.getElementById('rec-categoria').value,
                 detail: document.getElementById('rec-detalhe').value.trim() || document.getElementById('rec-categoria').value,
                 paymentMethod: payMethod,
+                paymentDescription: payDesc,
                 installments: installments,
                 date: document.getElementById('rec-data').value,
                 amount: parseFloat(document.getElementById('rec-valor').value),
@@ -1938,7 +1958,7 @@
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
                             <td class="px-6 py-3.5 font-bold text-white">${item.student}${staffTag}</td>
                             <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-dolphin-yellow/10 text-dolphin-yellow">${item.category}</span></td>
-                            <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
+                            <td class="px-6 py-3.5">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-zinc-300">${item.detail || '-'}</td>
                             <td class="px-6 py-3.5 text-right font-black text-emerald-400">${formatBRL(val)}</td>
                             <td class="px-6 py-3.5 text-center">
@@ -1966,7 +1986,7 @@
                         <tr>
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
                             <td class="px-6 py-3.5 font-bold text-white">${item.productName}${staffTag}</td>
-                            <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
+                            <td class="px-6 py-3.5">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-center text-zinc-300">${item.quantity || 1}</td>
                             <td class="px-6 py-3.5 text-right text-rose-400">${formatBRL(custo)}</td>
                             <td class="px-6 py-3.5 text-right font-bold text-white">${formatBRL(venda)}</td>
