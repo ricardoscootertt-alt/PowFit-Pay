@@ -1418,7 +1418,7 @@
             const pagamentosStats = {
                 'Pix': { total: 0, count: 0 },
                 'Dinheiro': { total: 0, count: 0 },
-                'Cartão': { total: 0, count: 0 }
+                'Cartão': { total: 0, count: 0 },
                 'Pix/Dinheiro': { total: 0, count: 0 },
                 'Pix/Cartão': { total: 0, count: 0 },
                 'Dinheiro/Cartão': { total: 0, count: 0 }
