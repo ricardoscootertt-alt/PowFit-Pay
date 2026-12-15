@@ -141,7 +141,7 @@
                 <div id="login-status" class="hidden mt-4 text-dolphin-yellow text-xs font-semibold animate-pulse">Conectando ao Firebase...</div>
             </div>
 
-            <!-- Painel Login Funcionário (Usuário e Senha cadastrados pelo ADM) -->
+            <!-- Painel Login Funcionário -->
             <form id="panel-login-staff" class="hidden text-left space-y-3">
                 <div>
                     <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Usuário do Funcionário</label>
@@ -198,7 +198,6 @@
                         <input type="date" id="stf-data" required class="w-full bg-dolphin-black border border-dolphin-border text-white rounded-xl px-4 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                     </div>
 
-                    <!-- Campos quando for Plano / Mensalidade / Pacote -->
                     <div id="stf-wrap-plano-campos" class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Nome do Aluno</label>
@@ -228,7 +227,6 @@
                         </div>
                     </div>
 
-                    <!-- Campos quando for Produto -->
                     <div id="stf-wrap-prod-campos" class="hidden md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Qual foi o Produto?</label>
@@ -261,17 +259,10 @@
                         <label class="block text-xs font-bold uppercase text-dolphin-yellow mb-1.5">Parcelas no Cartão</label>
                         <select id="stf-parcelas" class="w-full md:w-48 bg-dolphin-black border border-dolphin-yellow/50 text-white rounded-xl px-3 py-2.5 text-sm focus:border-dolphin-yellow focus:outline-none">
                             <option value="1">1x (À vista)</option>
-                            <option value="2">2x</option>
-                            <option value="3">3x</option>
-                            <option value="4">4x</option>
-                            <option value="5">5x</option>
-                            <option value="6">6x</option>
-                            <option value="7">7x</option>
-                            <option value="8">8x</option>
-                            <option value="9">9x</option>
-                            <option value="10">10x</option>
-                            <option value="11">11x</option>
-                            <option value="12">12x</option>
+                            <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
+                            <option value="5">5x</option><option value="6">6x</option><option value="7">7x</option>
+                            <option value="8">8x</option><option value="9">9x</option><option value="10">10x</option>
+                            <option value="11">11x</option><option value="12">12x</option>
                         </select>
                     </div>
 
@@ -282,12 +273,14 @@
                     </div>
                 </form>
                 <div id="staff-feedback" class="hidden mt-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold"></div>
+                <div id="staff-removed-notice" class="hidden mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold"></div>
             </div>
 
-            <!-- Histórico Simples dos Lançamentos do Funcionário na Sessão -->
+            <!-- Histórico Sincronizado em Tempo Real com o ADM -->
             <div class="bg-dolphin-card rounded-2xl border border-dolphin-border overflow-hidden">
-                <div class="p-4 border-b border-dolphin-border">
+                <div class="p-4 border-b border-dolphin-border flex justify-between items-center">
                     <h3 class="text-sm font-black uppercase tracking-wider text-dolphin-yellow">Lançamentos Enviados Nesta Sessão</h3>
+                    <span class="text-[11px] text-zinc-400">Sincronizado com o ADM</span>
                 </div>
                 <div class="overflow-x-auto table-wrapper">
                     <table class="w-full text-sm text-left">
@@ -314,7 +307,6 @@
          ========================================== -->
     <div id="app-container" class="hidden w-full flex flex-col lg:flex-row min-h-screen">
         
-        <!-- TOPBAR MOBILE -->
         <div class="lg:hidden bg-dolphin-card border-b border-dolphin-border p-4 flex items-center justify-between no-print sticky top-0 z-30">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 bg-dolphin-yellow rounded-lg flex items-center justify-center text-black font-black">DF</div>
@@ -325,7 +317,6 @@
             </button>
         </div>
 
-        <!-- SIDEBAR -->
         <aside id="sidebar" class="hidden lg:flex w-full lg:w-64 bg-dolphin-card border-r border-dolphin-border flex-col no-print lg:fixed lg:h-full z-40">
             <div class="p-6 border-b border-dolphin-border hidden lg:flex items-center gap-3">
                 <div class="w-11 h-11 bg-dolphin-yellow rounded-xl flex items-center justify-center text-black shadow-md shadow-dolphin-yellow/20">
@@ -368,7 +359,6 @@
                 </button>
             </nav>
 
-            <!-- Perfil Usuário -->
             <div class="p-4 border-t border-dolphin-border bg-dolphin-dark">
                 <div class="flex items-center gap-3 mb-3">
                     <img id="user-avatar" src="" alt="Foto" class="w-10 h-10 rounded-full border border-dolphin-yellow hidden">
@@ -384,10 +374,8 @@
             </div>
         </aside>
 
-        <!-- ÁREA PRINCIPAL -->
         <main class="flex-1 lg:ml-64 p-4 md:p-8 bg-dolphin-black min-h-screen">
             
-            <!-- HEADER COM FILTROS DIÁRIO E MENSAL -->
             <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 no-print gap-4 bg-dolphin-card p-5 rounded-2xl border border-dolphin-border">
                 <div>
                     <div class="flex items-center gap-2">
@@ -1051,9 +1039,10 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let activeStaffSession = null; // { name, username, adminUid, gymName }
+        let activeStaffSession = null;
         let allRecords = [];
         let authorizedStaff = [];
+        let staffSessionRecordIds = new Set();
         let filterMode = 'mensal';
         const todayStr = new Date().toISOString().split('T')[0];
         let selectedMonth = todayStr.slice(0, 7);
@@ -1071,6 +1060,7 @@
         let unsubRecords = null;
         let unsubSettings = null;
         let unsubStaff = null;
+        let unsubStaffRecordsSync = null;
 
         const formatBRL = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
         const formatDateBR = (iso) => {
@@ -1140,7 +1130,6 @@
             errEl.classList.add('hidden');
 
             try {
-                // Busca credencial cadastrada pelo ADM (collectionGroup em authorized_staff)
                 const snap = await getDocs(collection(db, 'artifacts', appId, 'authorized_staff'));
                 let matched = null;
                 snap.forEach((docItem) => {
@@ -1171,6 +1160,66 @@
             }
         });
 
+        const renderStaffSessionTable = (recordsList) => {
+            const tbody = document.getElementById('staff-session-table');
+            const myItems = recordsList.filter(r => staffSessionRecordIds.has(r.id));
+
+            if (!myItems.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-5 text-center text-zinc-500">Nenhum lançamento ativo nesta sessão.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = myItems.map(item => {
+                const isProd = item.kind === 'product';
+                const ref = isProd ? `Produto (${item.quantity || 1}x)` : (item.student || '-');
+                const desc = isProd ? (item.productName || '-') : `${item.category || ''} (${item.detail || ''})`;
+                const payTxt = `${item.paymentMethod || 'Pix'}${item.paymentMethod === 'Cartão' ? ` (${item.installments || 1}x)` : ''}`;
+                return `
+                    <tr>
+                        <td class="px-4 py-3 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
+                        <td class="px-4 py-3 font-bold text-white">${ref}</td>
+                        <td class="px-4 py-3 text-zinc-300">${desc}</td>
+                        <td class="px-4 py-3 text-dolphin-yellow font-semibold">${payTxt}</td>
+                        <td class="px-4 py-3 text-right font-black text-emerald-400">${formatBRL(item.amount)}</td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        const subscribeStaffRecordsSync = (adminUid) => {
+            if (unsubStaffRecordsSync) unsubStaffRecordsSync();
+            if (!adminUid) return;
+
+            const recCol = collection(db, 'artifacts', appId, 'users', adminUid, 'records');
+            unsubStaffRecordsSync = onSnapshot(recCol, (snap) => {
+                const currentDocs = [];
+                const currentIds = new Set();
+                snap.forEach(d => {
+                    currentIds.add(d.id);
+                    currentDocs.push({ id: d.id, ...d.data() });
+                });
+                currentDocs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                // Verifica se algum item que estava na sessão do funcionário foi apagado pelo ADM
+                const removedCount = [...staffSessionRecordIds].filter(id => !currentIds.has(id)).length;
+                if (removedCount > 0) {
+                    [...staffSessionRecordIds].forEach(id => {
+                        if (!currentIds.has(id)) staffSessionRecordIds.delete(id);
+                    });
+                    const notice = document.getElementById('staff-removed-notice');
+                    notice.textContent = removedCount === 1
+                        ? "1 lançamento foi removido pela administração e retirado da sua lista."
+                        : `${removedCount} lançamentos foram removidos pela administração e retirados da sua lista.`;
+                    notice.classList.remove('hidden');
+                    setTimeout(() => notice.classList.add('hidden'), 4500);
+                }
+
+                renderStaffSessionTable(currentDocs);
+            }, (err) => {
+                console.error("Erro ao sincronizar lançamentos do funcionário:", err);
+            });
+        };
+
         const enterStaffPortal = () => {
             if (!activeStaffSession) return;
             document.getElementById('login-screen').classList.add('hidden');
@@ -1178,10 +1227,13 @@
             document.getElementById('staff-container').classList.remove('hidden');
             document.getElementById('staff-gym-name').textContent = activeStaffSession.gymName || 'DolphinFit Academia';
             document.getElementById('staff-logged-name').textContent = activeStaffSession.name;
+            subscribeStaffRecordsSync(activeStaffSession.adminUid);
             lucide.createIcons();
         };
 
         window.logoutStaff = () => {
+            if (unsubStaffRecordsSync) unsubStaffRecordsSync();
+            staffSessionRecordIds.clear();
             activeStaffSession = null;
             sessionStorage.removeItem('dolphinfit_staff_session');
             document.getElementById('staff-container').classList.add('hidden');
@@ -1190,7 +1242,6 @@
             lucide.createIcons();
         };
 
-        // Lançamento feito pelo Funcionário -> salva nos registros do ADM
         window.toggleStaffEntryFields = () => {
             const tipo = document.getElementById('stf-tipo').value;
             const wrapPlano = document.getElementById('stf-wrap-plano-campos');
@@ -1224,8 +1275,7 @@
             const amount = parseFloat(document.getElementById('stf-valor').value);
 
             try {
-                let resumoRef = '';
-                let resumoItem = '';
+                let createdRef = null;
 
                 if (tipo === 'plano') {
                     const aluno = document.getElementById('stf-aluno').value.trim();
@@ -1236,7 +1286,7 @@
                         return;
                     }
 
-                    await addDoc(collection(db, 'artifacts', appId, 'users', activeStaffSession.adminUid, 'records'), {
+                    createdRef = await addDoc(collection(db, 'artifacts', appId, 'users', activeStaffSession.adminUid, 'records'), {
                         kind: 'income',
                         student: aluno,
                         category: modalidade,
@@ -1248,9 +1298,6 @@
                         launchedByStaff: activeStaffSession.username,
                         createdAt: Date.now()
                     });
-
-                    resumoRef = aluno;
-                    resumoItem = `${modalidade} (${periodo})`;
                 } else {
                     const prodNome = document.getElementById('stf-produto').value.trim();
                     const qtd = parseInt(document.getElementById('stf-qtd').value) || 1;
@@ -1259,7 +1306,7 @@
                         return;
                     }
 
-                    await addDoc(collection(db, 'artifacts', appId, 'users', activeStaffSession.adminUid, 'records'), {
+                    createdRef = await addDoc(collection(db, 'artifacts', appId, 'users', activeStaffSession.adminUid, 'records'), {
                         kind: 'product',
                         productName: prodNome,
                         quantity: qtd,
@@ -1272,23 +1319,11 @@
                         launchedByStaff: activeStaffSession.username,
                         createdAt: Date.now()
                     });
-
-                    resumoRef = `Produto (${qtd}x)`;
-                    resumoItem = prodNome;
                 }
 
-                // Adiciona na tabela da sessão do funcionário
-                const tbody = document.getElementById('staff-session-table');
-                if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
-                tbody.insertAdjacentHTML('afterbegin', `
-                    <tr>
-                        <td class="px-4 py-3 text-zinc-400 whitespace-nowrap">${formatDateBR(date)}</td>
-                        <td class="px-4 py-3 font-bold text-white">${resumoRef}</td>
-                        <td class="px-4 py-3 text-zinc-300">${resumoItem}</td>
-                        <td class="px-4 py-3 text-dolphin-yellow font-semibold">${payMethod}${payMethod === 'Cartão' ? ` (${installments}x)` : ''}</td>
-                        <td class="px-4 py-3 text-right font-black text-emerald-400">${formatBRL(amount)}</td>
-                    </tr>
-                `);
+                if (createdRef && createdRef.id) {
+                    staffSessionRecordIds.add(createdRef.id);
+                }
 
                 const fb = document.getElementById('staff-feedback');
                 fb.textContent = `Pagamento de ${formatBRL(amount)} registrado com sucesso!`;
@@ -1522,7 +1557,6 @@
             }, (error) => console.error("Erro ao ler funcionários autorizados:", error));
         };
 
-        // Cadastrar funcionário autorizado
         document.getElementById('form-staff-auth').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
@@ -1551,7 +1585,10 @@
                 e.target.reset();
             } catch (err) {
                 console.error("Erro ao autorizar funcionário:", err);
-                await window.showModal("Erro", "Não foi possível cadastrar o funcionário.");
+                await window.showModal(
+                    "Erro",
+                    `Não foi possível cadastrar o funcionário (${err.code || err.message || "verifique as regras do Firestore"}).`
+                );
             }
         });
 
@@ -1894,10 +1931,12 @@
                     pagamentosStats[pm].total += val;
                     pagamentosStats[pm].count++;
 
+                    const staffTag = item.launchedByStaff ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px] font-bold">@${item.launchedByStaff}</span>` : '';
+
                     rowsReceitas.push(`
                         <tr>
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
-                            <td class="px-6 py-3.5 font-bold text-white">${item.student}</td>
+                            <td class="px-6 py-3.5 font-bold text-white">${item.student}${staffTag}</td>
                             <td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-dolphin-yellow/10 text-dolphin-yellow">${item.category}</span></td>
                             <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-zinc-300">${item.detail || '-'}</td>
@@ -1921,10 +1960,12 @@
                     pagamentosStats[pm].total += venda;
                     pagamentosStats[pm].count++;
 
+                    const staffTag = item.launchedByStaff ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px] font-bold">@${item.launchedByStaff}</span>` : '';
+
                     rowsProdutos.push(`
                         <tr>
                             <td class="px-6 py-3.5 text-zinc-400 whitespace-nowrap">${formatDateBR(item.date)}</td>
-                            <td class="px-6 py-3.5 font-bold text-white">${item.productName}</td>
+                            <td class="px-6 py-3.5 font-bold text-white">${item.productName}${staffTag}</td>
                             <td class="px-6 py-3.5 whitespace-nowrap">${formatPaymentBadge(item)}</td>
                             <td class="px-6 py-3.5 text-center text-zinc-300">${item.quantity || 1}</td>
                             <td class="px-6 py-3.5 text-right text-rose-400">${formatBRL(custo)}</td>
